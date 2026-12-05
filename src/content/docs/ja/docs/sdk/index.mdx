@@ -21,7 +21,14 @@ Nib 2.0 は印刷コマンドを生成し、`NibChannel` 経由で送ります�
 
 このガイドの例は Nib 2.0.0 のソース [`58f8930b6f5d41b494e450a904e7e6d24a5ffe14`](https://github.com/boxliy/nib/tree/58f8930b6f5d41b494e450a904e7e6d24a5ffe14) を使用します。
 
-- [Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://docs.rs/nib-standard/latest/nib_standard/)
+固定したソースから Nib 2.0.0 のローカルエディションをビルドします。各言語ページのパッケージ作成コマンドは `nib` のチェックアウトで実行します。TypeScript、Java、Swift、Objective-C では隣に [Pxlab リポジトリ](https://github.com/boxliy/pxlab)のチェックアウトが必要です。Dart は固定された Pxlab 依存関係を Git から解決します。
+
+```sh
+git clone https://github.com/boxliy/nib.git
+git -C nib checkout --detach 58f8930b6f5d41b494e450a904e7e6d24a5ffe14
+```
+
+- [Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart と Flutter](/ja/docs/sdk/dart/)
 - [TypeScript](/ja/docs/sdk/typescript/)
 - [Java と Android](/ja/docs/sdk/java/)

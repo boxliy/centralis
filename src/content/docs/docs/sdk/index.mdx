@@ -21,7 +21,14 @@ Use the standard edition for a single integration dependency with common dialect
 
 The examples in this guide use Nib 2.0.0 source at [`58f8930b6f5d41b494e450a904e7e6d24a5ffe14`](https://github.com/boxliy/nib/tree/58f8930b6f5d41b494e450a904e7e6d24a5ffe14).
 
-- [Rust example](/docs/sdk/quickstart/#rust-example) and [Rust edition API](https://docs.rs/nib-standard/latest/nib_standard/)
+Build the local Nib 2.0.0 editions from the pinned source. Run the packaging commands on the language pages from the `nib` checkout. TypeScript, Java, Swift and Objective-C builds also need access to the sibling [Pxlab repository](https://github.com/boxliy/pxlab). Dart resolves its pinned Pxlab dependency through Git.
+
+```sh
+git clone https://github.com/boxliy/nib.git
+git -C nib checkout --detach 58f8930b6f5d41b494e450a904e7e6d24a5ffe14
+```
+
+- [Rust example](/docs/sdk/quickstart/#rust-example) and [Rust edition API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart and Flutter](/docs/sdk/dart/)
 - [TypeScript](/docs/sdk/typescript/)
 - [Java and Android](/docs/sdk/java/)

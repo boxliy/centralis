@@ -21,7 +21,14 @@ Nib 2.0 构建打印指令，并通过 `NibChannel` 发送。连接实际设备�
 
 本指南的示例使用 Nib 2.0.0 源码 [`58f8930b6f5d41b494e450a904e7e6d24a5ffe14`](https://github.com/boxliy/nib/tree/58f8930b6f5d41b494e450a904e7e6d24a5ffe14)。
 
-- [Rust 示例](/zh-hans/docs/sdk/quickstart/#rust-example)与 [Rust 发行版 API](https://docs.rs/nib-standard/latest/nib_standard/)
+使用固定的源码构建 Nib 2.0.0 本地发行版。各语言页面中的打包命令在 `nib` 工作目录中执行。TypeScript、Java、Swift 和 Objective-C 的构建还需要在同级目录检出 [Pxlab 仓库](https://github.com/boxliy/pxlab)。Dart 会通过 Git 获取固定版本的 Pxlab 依赖。
+
+```sh
+git clone https://github.com/boxliy/nib.git
+git -C nib checkout --detach 58f8930b6f5d41b494e450a904e7e6d24a5ffe14
+```
+
+- [Rust 示例](/zh-hans/docs/sdk/quickstart/#rust-example)与 [Rust 发行版 API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart 和 Flutter](/zh-hans/docs/sdk/dart/)
 - [TypeScript](/zh-hans/docs/sdk/typescript/)
 - [Java 和 Android](/zh-hans/docs/sdk/java/)

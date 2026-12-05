@@ -7,7 +7,7 @@ sidebar:
 
 ## SwiftPM プロダクト
 
-生成された Nib 2.0.0 Swift パッケージの `Nib` を使います。Apple 版には `NibCore` と `NibALLBlue` もあります。Linux 版が提供する Nib プロダクトはオフライン用です。Apple のアプリで `ALLBlue` をインポートするなら、次の依存を宣言し、ターゲットに `allblue-swift` パッケージの `ALLBlue` プロダクトを追加します。
+macOS 上で[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)から `just package-swift` を実行します。チェックアウト内の `sdk/swift/build/editions/nib-standard` をローカル SwiftPM パッケージとして追加し、ターゲットに `Nib` プロダクトを追加します。Apple 版には `NibCore` と `NibALLBlue` もあります。Linux 版が提供する Nib プロダクトはオフライン用です。Apple のアプリで `ALLBlue` をインポートするなら、次の依存を宣言し、ターゲットに `allblue-swift` パッケージの `ALLBlue` プロダクトを追加します。
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.8")

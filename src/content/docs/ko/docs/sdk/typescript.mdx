@@ -7,7 +7,7 @@ sidebar:
 
 ## 패키지와 호스트
 
-`@boxliy/nib@2.0.0`과 0.2.8 호스트 패키지를 설치합니다. 에디션은 채널 계약에 `@allbluex/core@0.2.8`을 사용합니다. 개별 소스 패키지는 `@nib/core`, `@nib/allblue`, 각 방언 패키지입니다. `tsconfig.json`에 `"lib": ["ES2020", "DOM", "ESNext.Disposable"]`을 설정합니다.
+[고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-ts`를 실행합니다. Node 예제는 앱에서 `pnpm add /path/to/nib/sdk/ts/boxliy-nib-2.0.0.tgz @allbluex/node@0.2.8`을 실행합니다. 로컬 아카이브는 `@boxliy/nib`를 제공하며 `@allbluex/core@0.2.8`에 의존합니다. 실행 환경에 맞는 0.2.8 호스트 패키지를 선택합니다. `tsconfig.json`에서 `"lib": ["ES2020", "DOM", "ESNext.Disposable"]`을 설정합니다.
 
 | 호스트 | ALLBlue 패키지 |
 | --- | --- |
@@ -36,10 +36,16 @@ export async function printOnce(host: string): Promise<WriteReport> {
     }
     return report;
   } finally {
-    await (channel ?? raw).close();
+    try {
+      await (channel ?? raw).close();
+    } catch (closeError) {
+      console.error('Printer channel cleanup failed:', closeError);
+    }
   }
 }
 ```
+
+채널을 닫는 데 실패해도 함수는 쓰기 보고서를 반환합니다. 로그에 남은 닫기 오류는 쓰기 결과와 별도로 처리합니다.
 
 ## MiniApp 호스트
 

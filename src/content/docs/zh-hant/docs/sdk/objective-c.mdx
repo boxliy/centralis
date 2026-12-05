@@ -7,7 +7,7 @@ sidebar:
 
 ## 連結兩個框架
 
-同時添加 Nib 2.0.0 的 `Nib.xcframework` 和 ALLBlue 0.2.8 的 `ALLBlue.xcframework`。最終應用程式只連結每個靜態框架的一份副本。使用 Nib 發佈產物中的套件連結設定，或按其設定添加所需的平台庫和 Apple 框架。保留分發的隱私資源，並按[整合前的準備](/zh-hant/docs/sdk/prerequisites/)設定應用程式宣告。ALLBlue 二進位文件見 [0.2.8 發佈頁面](https://github.com/fewensa/allblue/releases/tag/v0.2.8)。
+在已安裝 Xcode 的 macOS 上，從[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)執行 `just package-objc`。建置會在 `sdk/objc/build/editions/nib-standard` 產生 Nib 2.0.0 的 `Nib.xcframework`，並將已驗證的 ALLBlue 0.2.8 `ALLBlue.xcframework` 放在同一個目錄。使用產生的 SwiftPM 或 CocoaPods 中繼資料設定連結和隱私權資源。 依照[整合前的準備](/zh-hant/docs/sdk/prerequisites/)設定應用程式權限。
 
 ## 透過 TCP 列印
 

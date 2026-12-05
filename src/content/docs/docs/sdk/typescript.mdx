@@ -7,7 +7,7 @@ sidebar:
 
 ## Packages and hosts
 
-Install `@boxliy/nib@2.0.0` and the host package at 0.2.8. The edition uses `@allbluex/core@0.2.8` for the channel contract. The split source packages are `@nib/core`, `@nib/allblue` and the dialect packages. Use `"lib": ["ES2020", "DOM", "ESNext.Disposable"]` in `tsconfig.json`.
+Run `just package-ts` from the [pinned Nib checkout](/docs/sdk/#nib-source). In your app, use `pnpm add /path/to/nib/sdk/ts/boxliy-nib-2.0.0.tgz @allbluex/node@0.2.8` for the Node example. The local tarball provides `@boxliy/nib` and declares `@allbluex/core@0.2.8`. Select the 0.2.8 host package for your runtime. Use `"lib": ["ES2020", "DOM", "ESNext.Disposable"]` in `tsconfig.json`.
 
 | Host | ALLBlue package |
 | --- | --- |
@@ -36,10 +36,16 @@ export async function printOnce(host: string): Promise<WriteReport> {
     }
     return report;
   } finally {
-    await (channel ?? raw).close();
+    try {
+      await (channel ?? raw).close();
+    } catch (closeError) {
+      console.error('Printer channel cleanup failed:', closeError);
+    }
   }
 }
 ```
+
+The function returns the write report even if cleanup fails. Handle the logged close error separately from the write outcome.
 
 ## MiniApp hosts
 

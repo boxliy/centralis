@@ -7,7 +7,7 @@ sidebar:
 
 ## パッケージ
 
-リリース成果物から生成済みの Nib 2.0.0 `nib` エディションを使います。展開したエディションの相対パス依存を保ちます。ワークスペースの `nib_standard_edition` はこの成果物を生成します。ソースから利用する場合は `nib_core`、`nib_allblue`、方言を[同じ Nib ソースリビジョン](/ja/docs/sdk/#nib-source)にそろえます。Dart `>=3.9.0 <4.0.0` が必要です。ホスト API を直接使う場合は `allblue: 0.2.8`、Flutter プラグインが必要な場合は `allblue_flutter: 0.2.8` も追加します。
+[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)で `just package-dart` を実行します。`sdk/dart/build/editions/nib-standard/nib` をアプリからの相対パスで `pubspec.yaml` の `nib` パス依存に追加します。生成された `packages/` と `nib/` は同じ親ディレクトリに置きます。Dart `>=3.9.0 <4.0.0` が必要です。ホスト API には `allblue: 0.2.8` を、Flutter プラグインが必要な場合は `allblue_flutter: 0.2.8` を追加します。
 
 ## TCP で印刷する
 

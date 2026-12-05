@@ -11,11 +11,11 @@ sidebar:
 
 ## Rust TCP 示例
 
-启用 Rust 发行版及 ALLBlue 0.2.8 的 `net` 特性。将所选 TCP 打印机的地址传给 `print_once`，端口应与打印机配置一致。示例使用 ESC。
+为固定 Git 版本的 Nib 发行版和 ALLBlue 0.2.8 启用 `net` 特性。将所选 TCP 打印机的地址传给 `print_once`，端口应与打印机配置一致。示例使用 ESC。
 
 ```toml
 [dependencies]
-nib-standard = { version = "=2.0.0", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
 allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
 ```
 
@@ -45,7 +45,7 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
 
 ## NullChannel 离线示例
 
-只需要 Nib 发行版，关闭传输特性即可运行。`NullChannel` 以驱动已接受级别确认字节，不发出接收数据，且可确定地关闭。使用 `MockChannel` 模拟故障和回包。
+保留固定的 `nib-standard` 依赖，移除 `features` 和直接声明的 `allblue` 依赖，即可在禁用传输特性的情况下运行。`NullChannel` 以驱动已接受级别确认字节，不发出接收数据，且可确定地关闭。使用 `MockChannel` 模拟故障和回包。
 
 ```rust
 use nib_standard::{NibChannel, NullChannel, Pen, WriteOptions, WriteOutcome};

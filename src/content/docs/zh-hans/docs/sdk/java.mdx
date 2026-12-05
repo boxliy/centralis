@@ -13,7 +13,7 @@ sidebar:
 | Android API 26+ | `com.boxliy.nib:nib-android:2.0.0`（AAR） | `io.allblue:allblue-android:0.2.8` |
 | 拆分 SDK | `com.boxliy.nib:nib-core:2.0.0` 和 `com.boxliy.nib:nib-allblue:2.0.0` | 桥接层以 Maven `provided` 范围依赖 `allblue-api`。应用提供实际运行时。 |
 
-使用 Nib 发布的 Maven 产物和 [ALLBlue Maven 仓库](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)。ALLBlue Android AAR 包含 Java 类及 JNI 运行时。Android 类路径只保留一份 ALLBlue 运行时。较新 JDK 可用 `--release 8` 编译桌面应用。Android API 26 已提供 `Duration` 和 `CompletableFuture`。
+在[固定的 Nib 工作目录](/zh-hans/docs/sdk/#nib-source)中，桌面版运行 `just package-java`，Android 版运行 `just package-android`。上述 Nib 产物会安装到本地 Maven 仓库（默认为 `~/.m2/repository`）。Android 应用需在 Gradle 依赖解析设置中添加该仓库。ALLBlue 从 [ALLBlue Maven 仓库](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)获取。 ALLBlue Android AAR 包含 Java 类及 JNI 运行时。Android 类路径只保留一份 ALLBlue 运行时。较新 JDK 可用 `--release 8` 编译桌面应用。Android API 26 已提供 `Duration` 和 `CompletableFuture`。
 
 ## 在桌面通过 TCP 打印
 

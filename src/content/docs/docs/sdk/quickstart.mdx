@@ -11,11 +11,11 @@ Select a printer with ALLBlue discovery or supply a known endpoint. Check access
 
 ## Rust TCP example
 
-Enable the Rust edition's `net` feature and use ALLBlue 0.2.8 with `net`. Pass the selected TCP printer's address to `print_once` and use the port configured on the printer. This example uses ESC.
+Enable `net` on the Git-pinned Nib edition and on ALLBlue 0.2.8. Pass the selected TCP printer's address to `print_once` and use the port configured on the printer. This example uses ESC.
 
 ```toml
 [dependencies]
-nib-standard = { version = "=2.0.0", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
 allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
 ```
 
@@ -45,7 +45,7 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
 
 ## Offline NullChannel example
 
-Run this with the Nib edition alone, with transport features disabled. `NullChannel` confirms bytes at the driver-accepted level, emits no receive data and closes deterministically. Use `MockChannel` to exercise failures and replies.
+Keep the pinned `nib-standard` dependency, omit its `features` entry and remove the direct `allblue` dependency to run this example with transport features disabled. `NullChannel` confirms bytes at the driver-accepted level, emits no receive data and closes deterministically. Use `MockChannel` to exercise failures and replies.
 
 ```rust
 use nib_standard::{NibChannel, NullChannel, Pen, WriteOptions, WriteOutcome};

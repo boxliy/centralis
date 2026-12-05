@@ -13,7 +13,7 @@ sidebar:
 | Android API 26 以上 | `com.boxliy.nib:nib-android:2.0.0`（AAR） | `io.allblue:allblue-android:0.2.8` |
 | 個別 SDK | `com.boxliy.nib:nib-core:2.0.0` と `com.boxliy.nib:nib-allblue:2.0.0` | ブリッジは `allblue-api` を Maven の `provided` スコープで参照します。ホストがランタイムを提供します。 |
 
-Nib のリリースに含まれる Maven 成果物と [ALLBlue Maven リポジトリ](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)を使います。Android の AAR に Java クラスと JNI が含まれます。Android のクラスパスに置く ALLBlue ランタイムは一つです。新しい JDK では `--release 8` でデスクトップ向けにコンパイルできます。Android API 26 は `Duration` と `CompletableFuture` を提供します。
+[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)でデスクトップは `just package-java`、Android は `just package-android` を実行します。上記の Nib 成果物がローカル Maven リポジトリ（既定では `~/.m2/repository`）に入ります。Android の場合はこのリポジトリを Gradle の依存関係解決設定に追加します。ALLBlue は [ALLBlue Maven リポジトリ](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)から解決します。 Android の AAR に Java クラスと JNI が含まれます。Android のクラスパスに置く ALLBlue ランタイムは一つです。新しい JDK では `--release 8` でデスクトップ向けにコンパイルできます。Android API 26 は `Duration` と `CompletableFuture` を提供します。
 
 ## デスクトップで TCP 印刷する
 

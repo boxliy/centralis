@@ -13,7 +13,7 @@ sidebar:
 | Android API 26 이상 | `com.boxliy.nib:nib-android:2.0.0` (AAR) | `io.allblue:allblue-android:0.2.8` |
 | 개별 SDK | `com.boxliy.nib:nib-core:2.0.0` 및 `com.boxliy.nib:nib-allblue:2.0.0` | 브리지는 Maven `provided` 범위의 `allblue-api`로 컴파일합니다. 애플리케이션이 실제 런타임을 제공합니다. |
 
-Nib의 Maven 릴리스와 [ALLBlue Maven 저장소](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)를 사용합니다. ALLBlue Android AAR에 Java 클래스와 JNI 런타임이 들어 있습니다. Android 클래스 경로에는 ALLBlue 런타임을 하나만 둡니다. 데스크톱에서는 최신 JDK의 `--release 8`로 컴파일할 수 있습니다. Android API 26은 `Duration`과 `CompletableFuture`를 지원합니다.
+[고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 데스크톱은 `just package-java`, Android는 `just package-android`를 실행합니다. 위 Nib 아티팩트는 로컬 Maven 저장소(기본값 `~/.m2/repository`)에 설치됩니다. Android에서는 이 저장소를 Gradle 의존성 설정에 추가합니다. ALLBlue는 [ALLBlue Maven 저장소](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)에서 가져옵니다. ALLBlue Android AAR에 Java 클래스와 JNI 런타임이 들어 있습니다. Android 클래스 경로에는 ALLBlue 런타임을 하나만 둡니다. 데스크톱에서는 최신 JDK의 `--release 8`로 컴파일할 수 있습니다. Android API 26은 `Duration`과 `CompletableFuture`를 지원합니다.
 
 ## 데스크톱에서 TCP로 인쇄하기
 

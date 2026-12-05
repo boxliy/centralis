@@ -7,7 +7,7 @@ sidebar:
 
 ## Link the two frameworks
 
-Add the Nib 2.0.0 `Nib.xcframework` and the ALLBlue 0.2.8 `ALLBlue.xcframework` side by side. Link a single copy of each static framework in the final app. Use the Nib release's package linkage metadata or add the required platform libraries and Apple frameworks from that metadata. Keep the distributed privacy resources and use the app declarations in [Prerequisites](/docs/sdk/prerequisites/). Obtain the ALLBlue binary from its [0.2.8 release](https://github.com/fewensa/allblue/releases/tag/v0.2.8).
+On macOS with Xcode, run `just package-objc` from the [pinned Nib checkout](/docs/sdk/#nib-source). In `sdk/objc/build/editions/nib-standard`, the build places the Nib 2.0.0 `Nib.xcframework` next to the verified ALLBlue 0.2.8 `ALLBlue.xcframework`. Use the generated SwiftPM or CocoaPods metadata for linkage and privacy resources. Configure app permissions as described in [Prerequisites](/docs/sdk/prerequisites/).
 
 ## Print over TCP
 

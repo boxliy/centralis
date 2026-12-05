@@ -7,7 +7,7 @@ sidebar:
 
 ## SwiftPM 제품
 
-생성된 Nib 2.0.0 Swift 패키지의 `Nib` 제품을 사용합니다. Apple 에디션은 `NibCore`와 `NibALLBlue`도 제공합니다. 별도의 Linux 에디션은 오프라인 Nib 제품을 제공합니다. Apple 앱에서 `ALLBlue`를 가져오려면 아래 의존성을 선언하고 타깃에 `allblue-swift` 패키지의 `ALLBlue` 제품을 추가하세요.
+macOS의 [고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-swift`를 실행합니다. 체크아웃 내 `sdk/swift/build/editions/nib-standard`를 로컬 SwiftPM 패키지로 추가하고 타깃에 `Nib` 제품을 추가합니다. Apple 에디션은 `NibCore`와 `NibALLBlue`도 제공합니다. 별도의 Linux 에디션은 오프라인 Nib 제품을 제공합니다. Apple 앱에서 `ALLBlue`를 가져오려면 아래 의존성을 선언하고 타깃에 `allblue-swift` 패키지의 `ALLBlue` 제품을 추가하세요.
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.8")

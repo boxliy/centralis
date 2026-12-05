@@ -7,7 +7,7 @@ sidebar:
 
 ## Packages
 
-Use the generated Nib 2.0.0 `nib` edition from the release output. Its path dependencies live next to it in the extracted edition. The workspace's `nib_standard_edition` package generates that output. For source integrations, use `nib_core`, `nib_allblue` and the dialect packages from the [same Nib source revision](/docs/sdk/#nib-source). The SDK requires Dart `>=3.9.0 <4.0.0`. Add `allblue: 0.2.8` when importing the host API and `allblue_flutter: 0.2.8` in Flutter hosts that need the plugin.
+From the [pinned Nib checkout](/docs/sdk/#nib-source), run `just package-dart`. Add `sdk/dart/build/editions/nib-standard/nib` to your app’s `pubspec.yaml` as a path dependency named `nib`, using a path relative to the app. Keep the generated `packages/` directory next to `nib/`. The SDK requires Dart `>=3.9.0 <4.0.0`. Add `allblue: 0.2.8` for the host API and `allblue_flutter: 0.2.8` when the Flutter app needs the plugin.
 
 ## Print over TCP
 

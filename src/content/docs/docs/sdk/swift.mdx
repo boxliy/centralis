@@ -7,7 +7,7 @@ sidebar:
 
 ## SwiftPM products
 
-Use product `Nib` from the generated Nib 2.0.0 Swift package. The Apple edition also exposes `NibCore` and `NibALLBlue`. The separate Linux edition supplies only offline Nib products. In an Apple app that imports `ALLBlue`, declare this dependency and add product `ALLBlue` from package `allblue-swift` to the target.
+On macOS, run `just package-swift` from the [pinned Nib checkout](/docs/sdk/#nib-source). Add `sdk/swift/build/editions/nib-standard` from that checkout as a local SwiftPM package and add its `Nib` product to your target. The Apple edition also exposes `NibCore` and `NibALLBlue`. The separate Linux edition supplies only offline Nib products. In an Apple app that imports `ALLBlue`, declare this dependency and add product `ALLBlue` from package `allblue-swift` to the target.
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.8")

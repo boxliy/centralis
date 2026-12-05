@@ -21,7 +21,14 @@ Nib 2.0은 프린터 명령을 생성하고 `NibChannel`로 보냅니다. 실제
 
 이 가이드의 예제는 Nib 2.0.0 소스 [`58f8930b6f5d41b494e450a904e7e6d24a5ffe14`](https://github.com/boxliy/nib/tree/58f8930b6f5d41b494e450a904e7e6d24a5ffe14)를 사용합니다.
 
-- [Rust 예제](/ko/docs/sdk/quickstart/#rust-example)와 [Rust 에디션 API](https://docs.rs/nib-standard/latest/nib_standard/)
+고정된 소스에서 Nib 2.0.0 로컬 에디션을 빌드합니다. 각 언어 페이지의 패키징 명령은 `nib` 체크아웃에서 실행합니다. TypeScript, Java, Swift, Objective-C 빌드에는 같은 상위 디렉터리에 [Pxlab 저장소](https://github.com/boxliy/pxlab)도 필요합니다. Dart는 고정된 Pxlab 의존성을 Git으로 가져옵니다.
+
+```sh
+git clone https://github.com/boxliy/nib.git
+git -C nib checkout --detach 58f8930b6f5d41b494e450a904e7e6d24a5ffe14
+```
+
+- [Rust 예제](/ko/docs/sdk/quickstart/#rust-example)와 [Rust 에디션 API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart 및 Flutter](/ko/docs/sdk/dart/)
 - [TypeScript](/ko/docs/sdk/typescript/)
 - [Java 및 Android](/ko/docs/sdk/java/)

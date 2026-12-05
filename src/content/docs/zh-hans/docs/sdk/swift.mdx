@@ -7,7 +7,7 @@ sidebar:
 
 ## SwiftPM 产品
 
-使用生成的 Nib 2.0.0 Swift 包的 `Nib` 产品。Apple 发行版也提供 `NibCore` 和 `NibALLBlue`。独立的 Linux 版只提供离线 Nib 产品。Apple 应用如需导入 `ALLBlue`，声明以下依赖，并在目标中添加 `allblue-swift` 包的 `ALLBlue` 产品。
+在 macOS 上，从[固定的 Nib 工作目录](/zh-hans/docs/sdk/#nib-source)运行 `just package-swift`。将其中的 `sdk/swift/build/editions/nib-standard` 添加为本地 SwiftPM 包，并为目标添加 `Nib` 产品。Apple 发行版也提供 `NibCore` 和 `NibALLBlue`。独立的 Linux 版只提供离线 Nib 产品。Apple 应用如需导入 `ALLBlue`，声明以下依赖，并在目标中添加 `allblue-swift` 包的 `ALLBlue` 产品。
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.8")

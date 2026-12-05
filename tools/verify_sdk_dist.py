@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check all localized SDK pages and their same-origin links in the Astro build."""
 
+import re
 from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
@@ -8,6 +9,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 DIST = (Path(__file__).resolve().parents[1] / "dist").resolve()
 SITE = "https://qishusolution.com"
+EXACT_ASSET = re.compile(r"\.(?:css|js|mjs|map|jpg|jpeg|gif|png|webp|avif|svg|ico|woff2?)$", re.I)
 LOCALES = ("", "/ja", "/ko", "/zh-hans", "/zh-hant")
 PAGES = (
     "architecture", "connection", "dart", "errors", "flow-control", "",
@@ -35,11 +37,22 @@ class Document(HTMLParser):
 
 @cache
 def target(path):
-    resolved = (DIST / unquote(path).lstrip("/")).resolve()
-    for candidate in (resolved, resolved / "index.html", resolved.with_suffix(".html")):
-        if candidate.resolve().is_relative_to(DIST) and candidate.is_file():
-            return candidate
-    return None
+    path = unquote(path)
+    candidate = (DIST / path.lstrip("/")).resolve()
+    if not candidate.is_relative_to(DIST):
+        return None
+
+    # Match nginx.conf. Asset locations use try_files $uri =404.
+    # Other locations also allow a directory with an index.html.
+    exact = path == "/qishu-preferences.js" or EXACT_ASSET.search(path)
+    if candidate.is_dir() and not exact:
+        candidate = (candidate / "index.html").resolve()
+    elif path.endswith("/"):
+        return None
+
+    if not candidate.is_relative_to(DIST) or candidate == DIST / "404.html":
+        return None
+    return candidate if candidate.is_file() else None
 
 
 @cache
@@ -58,7 +71,7 @@ def main():
     broken_anchors = set()
     for route in routes:
         html = target(route)
-        if html is None:
+        if html is None or html.suffix != ".html":
             broken_routes.add(f"{route}: missing rendered SDK page")
             continue
         for href in document(html).links:

@@ -7,7 +7,7 @@ sidebar:
 
 ## パッケージとホスト
 
-`@boxliy/nib@2.0.0` とホストの 0.2.8 パッケージをインストールします。エディションはチャネル契約に `@allbluex/core@0.2.8` を使います。個別のソースパッケージは `@nib/core`、`@nib/allblue`、各方言です。`tsconfig.json` に `"lib": ["ES2020", "DOM", "ESNext.Disposable"]` を設定します。
+[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)で `just package-ts` を実行します。Node の例ではアプリで `pnpm add /path/to/nib/sdk/ts/boxliy-nib-2.0.0.tgz @allbluex/node@0.2.8` を実行します。ローカルのアーカイブが `@boxliy/nib` を提供し、`@allbluex/core@0.2.8` を依存関係に持ちます。実行環境に合う 0.2.8 のホストパッケージを選びます。`tsconfig.json` に `"lib": ["ES2020", "DOM", "ESNext.Disposable"]` を設定します。
 
 | ホスト | ALLBlue パッケージ |
 | --- | --- |
@@ -36,10 +36,16 @@ export async function printOnce(host: string): Promise<WriteReport> {
     }
     return report;
   } finally {
-    await (channel ?? raw).close();
+    try {
+      await (channel ?? raw).close();
+    } catch (closeError) {
+      console.error('Printer channel cleanup failed:', closeError);
+    }
   }
 }
 ```
+
+クローズに失敗しても関数は書き込みレポートを返します。ログに出力したクローズエラーは書き込み結果と別に扱います。
 
 ## MiniApp のホスト
 

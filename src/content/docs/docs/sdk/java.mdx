@@ -13,7 +13,7 @@ sidebar:
 | Android API 26+ | `com.boxliy.nib:nib-android:2.0.0` (AAR) | `io.allblue:allblue-android:0.2.8` |
 | Split SDK | `com.boxliy.nib:nib-core:2.0.0` and `com.boxliy.nib:nib-allblue:2.0.0` | Bridge compiles against `allblue-api` with Maven `provided` scope. Supply the actual host runtime. |
 
-Use the Nib release's Maven artifacts and the [ALLBlue Maven repository](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/). Android's ALLBlue AAR includes the Java classes and JNI runtime. Keep a single ALLBlue runtime on Android's classpath. Java desktop can compile with `--release 8` on newer JDKs. Android API 26 supplies `Duration` and `CompletableFuture`.
+From the [pinned Nib checkout](/docs/sdk/#nib-source), run `just package-java` for desktop or `just package-android` for Android. The builds install the Nib coordinates above into the local Maven repository (`~/.m2/repository` by default). For Android, add this repository to Gradle’s dependency resolution settings. Resolve ALLBlue separately from the [ALLBlue Maven repository](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/). Android's ALLBlue AAR includes the Java classes and JNI runtime. Keep a single ALLBlue runtime on Android's classpath. Java desktop can compile with `--release 8` on newer JDKs. Android API 26 supplies `Duration` and `CompletableFuture`.
 
 ## Print over TCP on desktop
 

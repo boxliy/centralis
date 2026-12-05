@@ -11,11 +11,11 @@ ALLBlue で検出したプリンターを選ぶか、既知のエンドポイン
 
 ## Rust TCP の例
 
-Rust エディションと ALLBlue 0.2.8 で `net` 機能を有効にします。選んだ TCP プリンターのアドレスを `print_once` に渡し、実機の設定に合うポートを使います。例は ESC を使います。
+Git リビジョンを固定した Nib エディションと ALLBlue 0.2.8 で `net` 機能を有効にします。選んだ TCP プリンターのアドレスを `print_once` に渡し、実機の設定に合うポートを使います。例は ESC を使います。
 
 ```toml
 [dependencies]
-nib-standard = { version = "=2.0.0", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
 allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
 ```
 
@@ -45,7 +45,7 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
 
 ## NullChannel のオフライン例
 
-通信機能を無効にした Nib エディションだけで実行できます。`NullChannel` はドライバー受理のレベルでバイトを確認し、受信データを発行せず、確定的に終了します。エラーや応答は `MockChannel` でシミュレートできます。
+固定した `nib-standard` 依存関係から `features` を省き、直接の `allblue` 依存関係を外すと、通信機能を使わずに実行できます。`NullChannel` はドライバー受理のレベルでバイトを確認し、受信データを発行せず、確定的に終了します。エラーや応答は `MockChannel` でシミュレートできます。
 
 ```rust
 use nib_standard::{NibChannel, NullChannel, Pen, WriteOptions, WriteOutcome};

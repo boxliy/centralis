@@ -11,11 +11,11 @@ sidebar:
 
 ## Rust TCP 範例
 
-啓用 Rust 發行版及 ALLBlue 0.2.8 的 `net` 特性。將所選 TCP 印表機的位址傳給 `print_once`，連接埠應與印表機設定一致。範例使用 ESC。
+為固定 Git 版本的 Nib 發行版和 ALLBlue 0.2.8 啟用 `net` 功能。將所選 TCP 印表機的位址傳給 `print_once`，連接埠應與印表機設定一致。範例使用 ESC。
 
 ```toml
 [dependencies]
-nib-standard = { version = "=2.0.0", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
 allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
 ```
 
@@ -45,7 +45,7 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
 
 ## NullChannel 離線範例
 
-只需要 Nib 發行版，關閉傳輸特性即可執行。`NullChannel` 以驅動已接受級別確認位元組，不發出接收資料，且可確定地關閉。使用 `MockChannel` 模擬故障和回應。
+保留固定的 `nib-standard` 相依套件，移除 `features` 和直接宣告的 `allblue` 相依項目，即可在停用傳輸功能的情況下執行。`NullChannel` 以驅動已接受級別確認位元組，不發出接收資料，且可確定地關閉。使用 `MockChannel` 模擬故障和回應。
 
 ```rust
 use nib_standard::{NibChannel, NullChannel, Pen, WriteOptions, WriteOutcome};

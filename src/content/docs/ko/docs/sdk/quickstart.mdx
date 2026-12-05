@@ -11,11 +11,11 @@ ALLBlue 검색으로 프린터를 선택하거나 이미 알고 있는 엔드포
 
 ## Rust TCP 예제
 
-Rust 에디션과 ALLBlue 0.2.8에 `net` 기능을 사용합니다. 선택한 TCP 프린터의 주소를 `print_once`에 전달하고 프린터 설정에 맞는 포트를 사용합니다. 아래 예제는 ESC 명령을 보냅니다.
+Git 리비전을 고정한 Nib 에디션과 ALLBlue 0.2.8에 `net` 기능을 사용합니다. 선택한 TCP 프린터의 주소를 `print_once`에 전달하고 프린터 설정에 맞는 포트를 사용합니다. 아래 예제는 ESC 명령을 보냅니다.
 
 ```toml
 [dependencies]
-nib-standard = { version = "=2.0.0", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
 allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
 ```
 
@@ -45,7 +45,7 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
 
 ## NullChannel 오프라인 예제
 
-전송 기능을 끈 Nib 에디션만으로 실행할 수 있습니다. `NullChannel`은 드라이버가 수락한 수준으로 바이트를 확인하고 수신 데이터를 내보내지 않으며 항상 동일한 방식으로 닫힙니다. `MockChannel`로 실패와 응답을 테스트할 수 있습니다.
+고정된 `nib-standard` 의존성에서 `features`를 생략하고 직접 지정한 `allblue` 의존성을 제거하면 전송 기능 없이 실행할 수 있습니다. `NullChannel`은 드라이버가 수락한 수준으로 바이트를 확인하고 수신 데이터를 내보내지 않으며 항상 동일한 방식으로 닫힙니다. `MockChannel`로 실패와 응답을 테스트할 수 있습니다.
 
 ```rust
 use nib_standard::{NibChannel, NullChannel, Pen, WriteOptions, WriteOutcome};

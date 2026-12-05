@@ -7,7 +7,7 @@ sidebar:
 
 ## 二つのフレームワークをリンクする
 
-Nib 2.0.0 の `Nib.xcframework` と ALLBlue 0.2.8 の `ALLBlue.xcframework` を一緒に追加します。最終アプリに各静的フレームワークを一度だけリンクします。Nib リリースのリンク情報を使うか、その情報に従ってプラットフォームライブラリと Apple フレームワークを追加します。同梱のプライバシーリソースを保ち、[導入前の確認](/ja/docs/sdk/prerequisites/)に従ってアプリを設定します。ALLBlue バイナリは [0.2.8 リリース](https://github.com/fewensa/allblue/releases/tag/v0.2.8)から入手できます。
+Xcode をインストールした macOS 上で[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)から `just package-objc` を実行します。`sdk/objc/build/editions/nib-standard` に Nib 2.0.0 の `Nib.xcframework` と検証済みの ALLBlue 0.2.8 の `ALLBlue.xcframework` が並びます。リンク設定とプライバシーリソースには生成された SwiftPM または CocoaPods のメタデータを使います。 アプリの権限は[導入前の確認](/ja/docs/sdk/prerequisites/)に従って設定します。
 
 ## TCP で印刷する
 

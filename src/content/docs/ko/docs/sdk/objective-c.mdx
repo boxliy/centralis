@@ -7,7 +7,7 @@ sidebar:
 
 ## 두 프레임워크 링크하기
 
-Nib 2.0.0의 `Nib.xcframework`와 ALLBlue 0.2.8의 `ALLBlue.xcframework`를 함께 추가합니다. 최종 앱에는 각 정적 프레임워크를 한 번만 링크합니다. Nib 릴리스의 패키지 링크 설정을 사용하거나 해당 설정에 따라 필요한 플랫폼 라이브러리와 Apple 프레임워크를 추가합니다. 배포된 개인정보 보호 리소스를 유지하고 [사전 요구사항](/ko/docs/sdk/prerequisites/)에 따라 앱을 설정합니다. ALLBlue 바이너리는 [0.2.8 릴리스](https://github.com/fewensa/allblue/releases/tag/v0.2.8)에서 받습니다.
+Xcode가 있는 macOS의 [고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-objc`를 실행합니다. `sdk/objc/build/editions/nib-standard`에 Nib 2.0.0의 `Nib.xcframework`와 검증된 ALLBlue 0.2.8의 `ALLBlue.xcframework`가 생성됩니다. 생성된 SwiftPM 또는 CocoaPods 메타데이터로 링크와 개인정보 보호 리소스를 설정합니다. 앱 권한은 [사전 요구사항](/ko/docs/sdk/prerequisites/)에 따라 설정합니다.
 
 ## TCP로 인쇄하기
 
