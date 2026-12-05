@@ -7,6 +7,8 @@ sidebar:
 
 ## 相依套件
 
+`boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.8 可從公開套件登錄站和 GitHub Releases 取得。
+
 在[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)執行 `just package-dart`。在應用程式的 `pubspec.yaml` 中，以相對路徑將 `sdk/dart/build/editions/nib-standard/nib` 加入為名為 `nib` 的路徑相依項目。產生的 `packages/` 與 `nib/` 須保留在同一個上層目錄。SDK 要求 Dart `>=3.9.0 <4.0.0`。使用主機 API 時加入 `allblue: 0.2.8`，需要 Flutter 外掛程式時再加入 `allblue_flutter: 0.2.8`。
 
 ## 透過 TCP 列印

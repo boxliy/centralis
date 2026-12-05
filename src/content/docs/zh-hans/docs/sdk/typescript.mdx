@@ -7,6 +7,8 @@ sidebar:
 
 ## 依赖包和宿主
 
+`boxliy/nib` 及源码构建所需的 `boxliy/pxlab` 是面向拥有使用授权的 Qishu/Boxliy 客户和集成商的私有仓库。获取 Nib 2.0.0 时，可使用 Qishu/Boxliy 接入服务或[支持渠道](#wechat-contact)交付的预构建发行版，也可申请 GitHub 仓库访问权限，从[固定的 Nib 提交](/zh-hans/docs/sdk/#nib-source)构建。ALLBlue 0.2.8 可从公开软件包仓库和 GitHub Releases 获取。
+
 在[固定的 Nib 工作目录](/zh-hans/docs/sdk/#nib-source)运行 `just package-ts`。使用 Node 示例时，在应用中运行 `pnpm add /path/to/nib/sdk/ts/boxliy-nib-2.0.0.tgz @allbluex/node@0.2.8`。本地压缩包提供 `@boxliy/nib`，依赖 `@allbluex/core@0.2.8`。选择适合运行环境的 0.2.8 宿主包。在 `tsconfig.json` 中设置 `"lib": ["ES2020", "DOM", "ESNext.Disposable"]`。
 
 | 宿主 | ALLBlue 包 |

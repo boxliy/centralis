@@ -7,6 +7,8 @@ sidebar:
 
 ## 链接两个框架
 
+`boxliy/nib` 及源码构建所需的 `boxliy/pxlab` 是面向拥有使用授权的 Qishu/Boxliy 客户和集成商的私有仓库。获取 Nib 2.0.0 时，可使用 Qishu/Boxliy 接入服务或[支持渠道](#wechat-contact)交付的预构建发行版，也可申请 GitHub 仓库访问权限，从[固定的 Nib 提交](/zh-hans/docs/sdk/#nib-source)构建。ALLBlue 0.2.8 可从公开软件包仓库和 GitHub Releases 获取。
+
 在装有 Xcode 的 macOS 上，从[固定的 Nib 工作目录](/zh-hans/docs/sdk/#nib-source)运行 `just package-objc`。构建会在 `sdk/objc/build/editions/nib-standard` 中生成 Nib 2.0.0 的 `Nib.xcframework`，并将已验证的 ALLBlue 0.2.8 `ALLBlue.xcframework` 放在同一目录。使用生成的 SwiftPM 或 CocoaPods 元数据配置链接和隐私资源。 根据[导入前的准备](/zh-hans/docs/sdk/prerequisites/)配置应用权限。
 
 ## 通过 TCP 打印

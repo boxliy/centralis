@@ -7,6 +7,8 @@ sidebar:
 
 ## SwiftPM products
 
+`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.8 is available from public package registries and GitHub Releases.
+
 On macOS, run `just package-swift` from the [pinned Nib checkout](/docs/sdk/#nib-source). Add `sdk/swift/build/editions/nib-standard` from that checkout as a local SwiftPM package and add its `Nib` product to your target. The Apple edition also exposes `NibCore` and `NibALLBlue`. The separate Linux edition supplies only offline Nib products. In an Apple app that imports `ALLBlue`, declare this dependency and add product `ALLBlue` from package `allblue-swift` to the target.
 
 ```swift
