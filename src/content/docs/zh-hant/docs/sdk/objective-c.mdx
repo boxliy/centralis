@@ -5,113 +5,50 @@ sidebar:
   order: 5
 ---
 
-import SdkApiReference from '../../../../../components/docs/SdkApiReference.astro';
+## 連結兩個框架
 
+同時添加 Nib 2.0.0 的 `Nib.xcframework` 和 ALLBlue 0.2.8 的 `ALLBlue.xcframework`。最終應用程式只連結每個靜態框架的一份副本。使用 Nib 發佈產物中的套件連結設定，或按其設定添加所需的平台庫和 Apple 框架。保留分發的隱私資源，並按[整合前的準備](/zh-hant/docs/sdk/prerequisites/)設定應用程式宣告。ALLBlue 二進位文件見 [0.2.8 發佈頁面](https://github.com/fewensa/allblue/releases/tag/v0.2.8)。
 
-Objective-C SDK 適合已有 iOS 專案、Objective-C / Swift 混編專案，以及以 framework 或 `Nib.xcframework` 形式交付的專案。標準入口標頭檔案是：
+## 透過 TCP 列印
 
-```objc
-#import <Nib/Nib.h>
-```
-
-## Framework 內容
-
-| 模組 | 常用類型 |
-| --- | --- |
-| Core | `BNDevice`、`BNScript`、`BNWritePipeline`、`BNReceiveSource`、`BNQueryDispatcher`。 |
-| BLE | `BNBleCentral`、`BNBleDevice`、`BNBleConnectionOptions`、credit 流控。 |
-| Boxliy dialects | `BNEscBoxliy`、`BNTsplBoxliy`、`BNCpclBoxliy` 和回應解析器。 |
-| Aryten dialects | `BNEscAryten`、`BNTsplAryten`、`BNCpclAryten`。 |
-| Lin8inch dialects | `BNEscLin8inch`、`BNTsplLin8inch`。 |
-| Image helpers | 交付套件中可用的圖片準備和列印輔助能力。 |
-
-## Core 物件
-
-`BNDevice` 是最小裝置合約：
+在背景隊列呼叫，並傳入選定的印表機位址。成功接管後，橋接層擁有 C 通道。請使用串行回調隊列，讓回調和異步關閉在該隊列上完成。
 
 ```objc
-@protocol BNDevice <NSObject>
-
-@property(nonatomic, copy, readonly) NSString *name;
-@property(nonatomic, assign, readonly) BOOL connected;
-
-- (BOOL)writeData:(NSData *)data error:(NSError **)error;
-- (NSData *)readWithTimeout:(NSTimeInterval)timeout error:(NSError **)error;
-- (BOOL)closeWithError:(NSError **)error;
-
-@end
-```
-
-`BNScript` 儲存建構好的 `NSData`，`BNWritePipeline` 負責按 `chunkSize` 分片寫入 `BNDevice`。
-
-## 第一次列印
-
-```objc
+#import <Foundation/Foundation.h>
+#import <ALLBlue/allblue.h>
 #import <Nib/Nib.h>
 
-id<BNDevice> connectedDevice = /* BLE 或平台设备 */;
+void PrintOnce(const char *host,
+               void (^done)(BNWriteReport * _Nullable, NSError * _Nullable)) {
+    allblue_tcp_endpoint_t endpoint = BNAllBluePrinterTCPEndpoint(host, 9100, NULL);
+    allblue_channel_t *raw = NULL;
+    allblue_status_t status = allblue_open_tcp(&endpoint, &raw);
+    if (status != ALLBLUE_OK) {
+        done(nil, [NSError errorWithDomain:@"ExamplePrinterOpen" code:status userInfo:nil]);
+        return;
+    }
 
-BNTsplAryten *printer = [[BNTsplAryten alloc] init];
-BNScript *script = [[[[[printer sizeWithWidth:40 height:30]
-    cls]
-    textAtX:20 y:20 content:@"NIB SDK"]
-    print]
-    script];
+    dispatch_queue_t queue = dispatch_queue_create("example.printer", DISPATCH_QUEUE_SERIAL);
+    NSError *error = nil;
+    id<BNNibChannel> channel = [BNAllBlueChannel adoptChannel:raw callbackQueue:queue error:&error];
+    if (!channel) {
+        allblue_channel_close(raw);
+        allblue_channel_free(raw);
+        done(nil, error);
+        return;
+    }
 
-BNWritePipeline *pipeline = [[BNWritePipeline alloc] initWithDevice:connectedDevice chunkSize:512];
-
-NSError *error = nil;
-BOOL ok = [pipeline writeScript:script error:&error];
+    BNEscBoxliy *job = [[[BNEscBoxliy alloc] init] text:@"Hello"];
+    [job newLine];
+    [job sendToChannel:channel options:[BNWriteOptions new] completion:^(BNWriteReport *report) {
+        if (report.outcome == BNWriteOutcomeDeliveryUnknown) {
+            NSLog(@"Delivery unknown. Check the printer before sending another job.");
+        }
+        [channel closeWithCompletion:^{ done(report, nil); }];
+    }];
+}
 ```
 
-如果裝置使用 ESC 收據式輸出，也可以用 `BNEscBoxliy` 建構 `BNScript`。無論使用哪種方言，真正寫入都交給 `BNDevice` 或 `BNWritePipeline`。
+對於僅發送的 USB 或自定義通道，請向接管方法的重載提供已驗證的 `BNChannelFeatures`。`BNNibChannel` 提供位元組和狀態監看，以及可選的封包或主動讀取路徑。透過 `BNWriteOptions` 設定截止時間或顯式取消信號。
 
-## BLE 接入
-
-BLE 入口是 `BNBleCentral`。常見流程是：
-
-1. 建立 `BNBleCentral`。
-2. 呼叫 `startDiscoveryWithDisconnectConnectedDevice:useMac:timeout:serviceUUIDs:discovered:error:` 掃描。
-3. 選擇 `BNBleDiscoveredDevice`。
-4. 建立 `BNBleConnectionOptions`，按裝置設定 service、write、read、write mode 和 credit。
-5. 呼叫 `connectDiscoveredDevice:options:completion:` 得到 `BNBleDevice`。
-6. 使用方言建構器產生指令碼。
-7. 通過 `BNWritePipeline` 或 `BNBleDevice` 寫入。
-
-`BNBleConnectionOptions` 裡可以設定 `writeMode`，對應 `BNBleWriteMode` 的 with response / without response 寫入模式。
-
-## BLE credit 流控
-
-credit API 在 `BNBleCredit.h`：
-
-| API | 用途 |
-| --- | --- |
-| `BNBleCreditOptions` | 配置 credit 是否啟用、UUID、初始 credit、MTU、策略和 fallback。 |
-| `BNBleLaneCreditWriter` | lane-credit 寫入器。 |
-| `BNBleSignalCreditWriter` | signal-credit 寫入器。 |
-| `BNBleFlowControlStrategy` | 自定義流控策略協議。 |
-
-`[BNBleCreditOptions defaultOptions]` 使用 `FF00` service、`FF02` write、`FF01` read、`FF03` credit notify，初始 credit 為 `1`，初始 MTU 為 `20`，payload overhead 為 `3`。一般 `BNBleConnectionOptions` 預設不啟用 credit；只有裝置需要 credit 通知時才設定 `creditOptions`。
-
-## 接收、查詢和解析
-
-Core 接收與查詢類型包括 `BNReceiveSource`、`BNCallbackReceiveSource`、`BNPollingReceiveSource`、`BNReceiveListener`、`BNQueryDispatcher`、`BNPendingQuery` 和 `BNResponseMatcher`。BLE 裝置也暴露 `receiveSource`，可用於通知回包。
-
-Boxliy 方言 parser 名稱：
-
-| 方言 | 解析器 |
-| --- | --- |
-| ESC | `BNEscResponseParser` |
-| TSPL | `BNTsplResponseParser` |
-| CPCL | `BNCpclResponseParser` |
-
-建議由列印會話層負責“傳送查詢指令、等待回包、呼叫 parser”，UI 層只展示結果。
-
-<SdkApiReference sdk="objective-c" locale="zh-hant" />
-
-## 實戰建議
-
-- 在真機上驗證藍牙權限、前後臺切換、斷線重連和連續列印。
-- 大圖片和標籤範本都要通過 `BNWritePipeline` 分片寫入。
-- UUID、write mode、credit 策略必須按具體機型確認。
-- Objective-C 與 Swift 混編時，把範本層保持為一般 SDK 類型，避免直接依賴頁面生命週期。
+[離線範例](/zh-hant/docs/sdk/quickstart/#offline-example) · [錯誤處理](/zh-hant/docs/sdk/errors/)

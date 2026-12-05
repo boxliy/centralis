@@ -5,56 +5,17 @@ sidebar:
   order: 3
 ---
 
-The goal of prerequisites is to make clear how this printer actually prints. The NIB SDK builds commands, writes to a connected device, and reads responses when needed. It does not automatically determine which Family a printer belongs to, which command language it supports, or which BLE characteristic should be written on the current platform.
+Confirm the firmware's command family, dialect, paper size, resolution and status support. Pick one transport and gather the device ID or address, plus any required characteristics, interface, port or serial settings.
 
-The earlier these facts are confirmed, the more likely the quickstart will work on the first attempt.
+## Host requirements
 
-## Device information
-
-| Item | What to confirm |
+| Host | Requirements |
 | --- | --- |
-| Device model | Model, hardware version, whether custom firmware is used, and whether it belongs to Boxliy, Aryten, or Lin8inch. |
-| Command support | Which of ESC, TSPL, and CPCL the printer supports. Do not infer printer capabilities from SDK package names. |
-| Paper specification | Receipt paper width, label size, gap, black mark, continuous paper, and whether cutter or peel-off behavior is required. |
-| Encoding requirements | Whether text requires GBK, UTF-8, or another codepage. Confirm this especially for Chinese text printing. |
-| Images/raster | Whether you need to print images, logos, signatures, or raster content. Image processing is based on NIB image/raster capabilities. |
-| Status capabilities | Whether you need to read paper-out, cover-open, battery, firmware version, serial number, and similar data, and whether the printer truly supports those queries. |
-| Print parameters | Business defaults such as speed, density, direction, copy count, and label origin. |
+| Dart and Flutter | Dart `>=3.9.0 <4.0.0`. Use the ALLBlue Flutter plugin when the host needs native Flutter access and register the platform permissions in the app. |
+| Android | Nib's AAR starts at API 26 with Java 8 source compatibility. Declare the Bluetooth, USB or network permissions the selected transport uses. On Android 17 (API 37) with target SDK 37 or higher, declare and request `android.permission.ACCESS_LOCAL_NETWORK` for local network access from a foreground activity. Nearby Wi-Fi/hotspot operations have separate permission requirements, including `NEARBY_WIFI_DEVICES` where applicable. |
+| Java desktop | Use Java 8 or later and the ALLBlue desktop runtime for your platform. |
+| Apple | The Apple SDKs support iOS 13 and macOS 10.15 or later. Set `NSLocalNetworkUsageDescription` and list the actual Bonjour types in `NSBonjourServices` when browsing or advertising, such as `_pdl-datastream._tcp` and `_printer._tcp`. Raw multicast or broadcast on iOS may require the signed multicast entitlement. Check Bluetooth usage descriptions, sandbox network permissions and hotspot entitlements as applicable. |
+| Browser | Use a supported Web Bluetooth, WebUSB or Web Serial host and open the device chooser from a user gesture. |
+| MiniApp | Inject the actual WeChat, UniApp or Taro host. Check the required BLE APIs, the TCP and UDP socket factories independently, and DNS-SD or Wi-Fi APIs if the app uses them. |
 
-The specific command language must be selected according to the actual printer support. Some printers support only specific command sets. Contact the developer, hardware owner, or customer support to confirm the supported machine list.
-
-## Connection information
-
-| Connection | What to confirm |
-| --- | --- |
-| BLE | Service UUID, write characteristic, read/notify characteristic, MTU or maximum write length, whether write with response is required, and whether credit/notification pacing is used. |
-| Classic Bluetooth | Pairing method, system permissions, socket behavior, blocking writes, and reconnect behavior. |
-| USB / WebUSB | Browser or platform authorization, vendor/product filters, interfaces, endpoints, and whether users must manually choose a device. |
-| Network | Host, port, connection timeout, write timeout, reconnect and retry strategy. |
-| Mini-program/cross-platform bridge | Platform API names, permission prompt timing, device ID lifecycle, and connection state after foreground/background transitions. |
-
-The connection layer should ultimately produce a connected device, not a raw platform object that print templates call directly.
-
-## Application requirements
-
-| Item | What to confirm |
-| --- | --- |
-| Target platform | Which of TypeScript, Dart, Java, Objective-C, and Swift will actually be delivered. |
-| Print content | Receipts, labels, barcodes, QR codes, images, batch jobs, or simple text only. |
-| Session strategy | Whether to connect temporarily before printing or keep the connection open, and whether to retry automatically after failures. |
-| Status reads | Whether status must be read before or after printing, and how the business flow handles missing responses. |
-| Logging requirements | Whether to record connection events, byte length, chunk progress, status responses, and error causes. |
-| Offline capability | Whether to cache print jobs, and how to reprint after the connection is restored. |
-
-These details determine whether the SDK integration should start with the language page, the connection page, or the flow-control and status-read pages.
-
-## Common symptoms
-
-| Missing or incorrect fact | Common symptom | Next step |
-| --- | --- | --- |
-| Wrong command family | The device receives writes but does not print, or prints raw command text. | Return to device materials and confirm whether the printer supports ESC, TSPL, or CPCL. |
-| Wrong paper specification | Labels shift, print halfway, feed continuously, or gap/black mark positioning fails. | Confirm paper width, label height, gap/black mark/continuous settings. |
-| Wrong BLE characteristic | Connection succeeds but writes fail, or writes succeed with no response. | Check service, write, and read/notify characteristics, and confirm whether automatic selection of different characteristics is allowed. |
-| Chunk size too large | Small data prints, but large templates or images fail. | Set chunk size according to MTU or the platform maximum write length. |
-| Encoding mismatch | English prints normally, but Chinese text is garbled or missing. | Confirm the printer codepage and choose the corresponding builder/encoding setting. |
-| Unsupported status capability | Queries time out, or responses cannot be parsed. | Confirm whether the printer and current command family support that status query. |
+For Apple permissions and linkage, see the [ALLBlue 0.2.8 platform requirements](https://github.com/fewensa/allblue/blob/v0.2.8/docs/APPLE_PLATFORM_REQUIREMENTS.md). For a software-only setup check, use the [offline example](/docs/sdk/quickstart/#offline-example).

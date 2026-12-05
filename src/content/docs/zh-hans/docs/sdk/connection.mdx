@@ -1,65 +1,27 @@
 ---
 title: 设备连接
-description: SDK 如何把平台设备适配成统一的 connected device。
+description: Nib 2.0 与 ALLBlue 0.2.8 打印机 SDK 集成。
 sidebar:
   order: 5
 ---
 
-SDK 的打印模板不直接操作平台蓝牙、USB 或网络 API。连接层负责扫描、授权、连接和订阅通知，然后把平台对象包装成 connected device；打印层只面对统一的写入/读取接口。
+应用负责选择设备、展示权限和配对界面。ALLBlue 执行设备发现与连接。Nib 通过桥接层接管已打开的通道。
 
-这条边界很重要：模板代码应该能在不知道“这是微信 BLE 还是 iOS CoreBluetooth”的情况下生成同一段 TSPL、ESC 或 CPCL 字节。
+## 发现、检查权限、打开连接
 
-## 职责边界
+1. 按所选传输方式调用 ALLBlue 发现。也可以使用保存的端点，或用户输入的 IP 地址和端口。
+2. 检查发现或打开所需的访问权限。必要时从用户操作发起授权或配对。部分宿主只有在实际执行操作时才能判断是否有权限。
+3. 根据选择结果构建对应的端点，再调用当前语言绑定的 `open(endpoint)` 接口。只接管一次，之后使用 Nib 通道写入、接收和关闭。
+4. 会话结束时关闭通道。断开后重新打开并接管新通道，同时重建查询和解析器状态。
 
-| 层 | 负责什么 |
+## 保留端点标识
+
+| 传输方式 | 需要保留的信息 |
 | --- | --- |
-| 平台 API | 扫描、授权、连接、断开、发现 service/characteristic、订阅通知。 |
-| Transport adapter | 把平台 API 包装成 connected device，并隐藏平台回调、权限和原始句柄。 |
-| Session | 选择模板、调用写入管线、记录日志、处理状态、超时、重试和错误。 |
-| Template | 只生成 ESC、TSPL 或 CPCL 字节，不处理蓝牙权限、socket、USB endpoint 或网络重连。 |
+| BLE | 平台设备 ID，以及实际的服务、写入和通知特征值。为该打印机设置带响应写入属性和流控配置。 |
+| 经典蓝牙 | 传输范围内的设备标识及所选 SPP 服务或 MFi 配件协议。已配对或缓存的设备可能需要重新发现。 |
+| USB | 设备 ID、后端、接口及所选端点。相同 VID/PID 可能对应不同设备。仅有 bulk-OUT 的接口没有数据包或主动读取通道。 |
+| 串口 | 端口及串口参数，包括波特率。 |
+| 局域网或热点 | TCP 或 UDP 地址和端口，必要时保留网络接口绑定。用 ALLBlue LocalNetwork 检查访问权限，用 Hotspot 连接并监视打印机 SoftAP。保持热点会话直到打印通道关闭。 |
 
-这样拆分后，同一个打印模板可以复用到不同运行时。
-
-## connected device 合约
-
-不同语言的接口名字不同，但都表达同一件事：这是一个已经连接、可以写入字节，并在支持时读取回包的对象。
-
-| 语言 | 核心接口 | 主要方法 |
-| --- | --- | --- |
-| TypeScript | `ConnectedDevice` | `write(data)`、`read(options)`、`notify(callback)`、`disconnect()`、`connectionState()` |
-| Dart | `ConnectedDevice<T>` | `write(data)`、`read(options)`、`disconnect()`、`connectionStateChanges()` |
-| Java | `Device` | `write(byte[])`、`read(timeoutMs)`、`close()`、`connected()` |
-| Objective-C | `BNDevice` | `writeData:error:`、`readWithTimeout:error:`、`closeWithError:` |
-| Swift | `NibDevice` | `write(_:)`、`read(maxLength:)`、`close()`、`connected` |
-
-如果平台没有读取能力，可以先只实现写入路径；需要状态读取时，再补齐 read、notify 或 receive source。
-
-## 常见连接类型
-
-| 类型 | 说明 |
-| --- | --- |
-| BLE | 移动端和小程序常见，需要处理权限、service/characteristic、分片、写入模式和通知。 |
-| 经典蓝牙 | Android 和部分桌面场景常见，重点是配对、socket 和断线恢复。 |
-| USB / WebUSB | 适合浏览器、桌面或桥接场景，需要处理用户授权和端点。 |
-| 网络 | 适合局域网或网口桥接设备，需要处理连接超时和重试。 |
-
-## BLE characteristic 注意事项
-
-BLE 连接成功不代表打印可用。你还需要确认：
-
-| 项目 | 说明 |
-| --- | --- |
-| service UUID | 只在允许的 service 中寻找打印 characteristic。 |
-| write characteristic | 必须支持 `write` 或 `writeWithoutResponse`。 |
-| read/notify characteristic | 状态读取或 credit 流控需要可读、可通知，或与写入 characteristic 合一。 |
-| 自动选择策略 | TypeScript BLE core 支持按属性选择 write/notify/read，也支持指定 allowed write/read characteristic。生产环境建议记录最终选中的 UUID。 |
-| 分片大小 | 常见保守值是 20 bytes；也可以根据 negotiated MTU 或平台 maximum write length 计算。 |
-| credit/flow control | 部分 BLE 设备通过通知控制写入节奏；没有确认前不要假设可以无限连续写。 |
-
-## 建议结构
-
-1. `connectPrinter()` 只负责返回 connected device。
-2. `buildReceipt()` 或 `buildLabel()` 只负责生成指令。
-3. `printJob()` 负责连接、写入、状态读取和错误处理。
-
-不要在页面组件里直接拼指令，也不要在打印模板里写蓝牙权限逻辑。
+宿主声明见[导入前的准备](/zh-hans/docs/sdk/prerequisites/)，BLE 配置见[流控](/zh-hans/docs/sdk/flow-control/)。

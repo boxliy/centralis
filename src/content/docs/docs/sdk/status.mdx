@@ -5,67 +5,17 @@ sidebar:
   order: 7
 ---
 
-Status reads tell you what the printer is doing now: whether it is online, out of paper, cover open, overheated, what the battery level is, and what version or serial number it reports. Status reads and writing print content are two separate paths. Writes send commands to the device. Status reads receive and parse data returned by the device.
+A write report describes transport evidence. A printer status or completion receipt comes from bytes interpreted with the matching dialect.
 
-Not every printer supports every status. Even when printers use the same ESC, TSPL, or CPCL command family, different firmware may support only some queries, or may send active notifications only when specific exceptions occur.
+## Receive tracks
 
-## How one query flows
+- `watchBytes` is the data stream for a parser. Start it before writing a query.
+- `watchPackets` is an optional view with transport metadata and, where provided, flow-control packets. Ignore flow packets when decoding printer responses. TCP chunks may contain part of a frame or multiple frames.
+- `read` drains the independent pull track when `features.pullRead` is true. Broadcast-Tee keeps this track separate from watchers. Avoid a second read pump and use one receive view for each parser.
+- `watchState` tracks lifecycle changes. On terminal state, end the session and capture its disconnect reason.
 
-A typical status query goes through this chain:
+## Queries and parser coverage
 
-1. The application writes a query command, or waits for an active device notify.
-2. The platform transport receives data and passes it to a receive source.
-3. The receive source passes raw bytes to the query dispatcher.
-4. The query dispatcher uses the current pending query response matcher to decide whether this packet is the response being awaited.
-5. After a match, raw bytes are passed to the parser for the corresponding dialect.
-6. The parser returns a typed response, such as status, battery, version, model, serial number, MAC, or unknown.
+Use the binding's query dispatcher (`QueryDispatcher` or `BNQueryDispatcher`) with a frame decoder and response matcher. Attach the subscription before the write, keep one pending query, set a deadline and use a correlation field or checksum when the dialect provides it. A Nib receive queue is bounded to 256 entries. On overflow, fail the affected query. Some native streams lack drop diagnostics, so also reject malformed, oversized or incomplete frames. After timeout, data loss or uncertain delivery, discard an uncorrelated session so a late reply cannot satisfy the next request.
 
-If there is no pending query, received data can be handled as a normal notification event. If there is a pending query but the matcher never matches, the query fails after timeout.
-
-## Receive sources
-
-NIB receive sources are only the entry point that delivers device responses into the SDK. They do not interpret business meaning.
-
-| Source | Notes | Common scenarios |
-| --- | --- | --- |
-| callback / notify | The platform actively pushes data to the SDK after receiving BLE notify, system callbacks, or plugin events. | BLE notify, mobile Bluetooth plugins. |
-| polling | The SDK repeatedly calls `read`, and notifies the listener after non-empty data is read. | Network, USB, classic Bluetooth, or devices that only expose a read API. |
-| device receive source | The device object itself exposes a receive source, and the session connects to it directly. | Platform wrappers that already handle notify/read. |
-
-Which source to choose depends on the platform API and device capabilities. BLE usually prefers notify. If stable notify is unavailable, consider polling or explicit reads.
-
-## Pending query and timeout
-
-The query dispatcher tracks one pending query at a time. When starting a query, provide a matcher and timeout:
-
-| Situation | Result |
-| --- | --- |
-| matcher returns a typed response | The query completes and the business flow receives the parsed result. |
-| matcher returns empty | This packet is not the current query result; keep waiting. |
-| matcher throws an exception | The current query fails. |
-| receive source reports an error or closes | The current query fails. |
-| timeout is exceeded | The current query fails, and a late response will not automatically complete it. |
-
-A timeout does not necessarily mean the printer is broken. It may mean the device does not support the status, notify was not subscribed successfully, the query command and dialect do not match, or the transport layer did not deliver the response into the receive source.
-
-## Dialect parser coverage
-
-NIB currently covers common response parsing for ESC, TSPL, and CPCL:
-
-| Dialect | Common parsed content |
-| --- | --- |
-| ESC | Status, battery, version, model, name, serial number, MAC, and some active events. |
-| TSPL | Status, battery, version, model, name, serial number, MAC. |
-| CPCL | Status frames, normal status, battery, version, model, name, serial number. Unknown MAC or special responses are preserved as unknown. |
-
-`unknown` in a typed response means "data was received, but the current parser does not recognize this format." This is different from a transport failure: a transport failure means the connection, read, notify, or receive source itself failed, and usually does not produce a parseable raw response.
-
-## Integration recommendations
-
-Put status reads in a print session or device service, not scattered across UI components. During integration, confirm three things first:
-
-1. Whether this printer and firmware truly support the status you want to read.
-2. Whether the query command, response matcher, and parser belong to the same dialect.
-3. Whether the receive source has started, and whether notify/read data enters the dispatcher.
-
-The user interface can show results such as "paper out", "cover open", or "low battery", but logs and troubleshooting should preserve the raw stage: no response, unknown response, or connection/read failure.
+ESC, TSPL and CPCL parsers cover common status, battery, model, version and serial-number replies where the dialect and firmware support them. Some dialects also handle names, MAC addresses and unsolicited events. A parser can return an unknown response for an unrecognized format. A receive failure instead arrives through the channel's error path.

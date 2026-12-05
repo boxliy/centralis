@@ -5,61 +5,63 @@ sidebar:
   order: 2
 ---
 
-快速開始只做一件事：產生一段最小列印指令碼，並寫入一個已經連線好的裝置物件。先讓機器列印出一行文字，再接入圖片、QR Code、標籤範本或狀態讀取。
+透過 ALLBlue 探索選擇印表機，也可以直接使用已知端點。檢查權限後開啟端點，接管通道，發送符合印表機方言的短作業。保留完整寫入報告並關閉通道。交付不確定時，先檢查印表機再發送新的作業。
 
-## 最小流程
+<span id="rust-example"></span>
 
-1. 確認機器 Family 和指令族，例如 Boxliy + TSPL。
-2. 在目標語言中安裝對應交付套件。
-3. 通過平台連線層取得 connected device。
-4. 用指令建構器產生指令碼/位元組。
-5. 通過寫入管線把位元組寫入裝置。
+## Rust TCP 範例
 
-## connected device 是什麼
+啓用 Rust 發行版及 ALLBlue 0.2.8 的 `net` 特性。將所選 TCP 印表機的位址傳給 `print_once`，連接埠應與印表機設定一致。範例使用 ESC。
 
-範例裡的 `device` 不是 SDK 自動掃描出的裝置，也不是某個平台的原始藍牙物件。它應該是連線層已經轉接好的 connected device：
-
-```text
-平台扫描/授权/连接 -> transport adapter -> connected device -> writeTo(...)
+```toml
+[dependencies]
+nib-standard = { version = "=2.0.0", features = ["net"] }
+allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
 ```
 
-微信、UniApp、Taro、WebUSB、Android 藍牙或 iOS BLE 都可以有自己的連線方式，但進入列印範本前，最好都收斂到同一種 connected device 合約。
+```rust
+use allblue::ALLBlue;
+use nib_standard::bridge::{AllBlueNibChannel, printer_tcp_endpoint};
+use nib_standard::{EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport};
 
-## TypeScript TSPL 範例
-
-下面範例適合支援 TSPL 的 Boxliy 機器。不同機器請替換成對應 Family 和指令族的建構器。
-
-```ts
-import { TsplBoxliy, writeTo } from '@boxliy/nib'
-
-const bytes = new TsplBoxliy()
-  .size(60, 40)
-  .gap(2)
-  .cls()
-  .text({ x: 20, y: 20, content: 'NIB SDK' })
-  .print(1)
-  .bytes()
-
-await writeTo(device, bytes)
+fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
+    let endpoint = printer_tcp_endpoint(host, 9100, None);
+    let raw = ALLBlue::open(endpoint)?;
+    let channel = AllBlueNibChannel::new(raw)?;
+    let mut job = EscBoxliy::new();
+    job.text("Hello").new_line();
+    let report = job.send(&channel, &WriteOptions::default());
+    if report.outcome == WriteOutcome::DeliveryUnknown {
+        eprintln!("Delivery unknown. Check the printer before sending another job.");
+    }
+    if let Err(error) = channel.close() {
+        eprintln!("Close failed: {error}");
+    }
+    Ok(report)
+}
 ```
 
-如果你還不確定 TypeScript 的具體裝置套件，可以先把流程寫成偽程式碼：
+<span id="offline-example"></span>
 
-```ts
-const device = await connectPrinterFromYourPlatform()
-const bytes = buildReceiptOrLabel()
-await writeTo(device, bytes)
+## NullChannel 離線範例
+
+只需要 Nib 發行版，關閉傳輸特性即可執行。`NullChannel` 以驅動已接受級別確認位元組，不發出接收資料，且可確定地關閉。使用 `MockChannel` 模擬故障和回應。
+
+```rust
+use nib_standard::{NibChannel, NullChannel, Pen, WriteOptions, WriteOutcome};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let channel = NullChannel::default();
+    let mut pen = Pen::new();
+    pen.bytes([0x1b, 0x40]);
+    let report = pen.send(&channel, &WriteOptions::default());
+    assert_eq!(report.outcome, WriteOutcome::Success);
+    assert_eq!(report.confirmed_bytes, 2);
+    channel.close()?;
+    Ok(())
+}
 ```
 
-這裡的重點是邊界：`connectPrinterFromYourPlatform()` 處理權限、掃描、連線和 characteristic；`buildReceiptOrLabel()` 只產生列印位元組。
+## 其他語言
 
-## 第一次接入建議
-
-| 步驟 | 建議 |
-| --- | --- |
-| 先用文字列印 | 比圖片、條碼和標籤範本更容易定位連線問題。 |
-| 先固定一種機器 | 不要一開始就把多個型號和多個指令集混在一起。 |
-| 記錄寫入位元組長度 | 方便判斷是指令碼建構失敗，還是傳輸層寫入失敗。 |
-| 保留裝置日誌 | 連線、分片、逾時和狀態回包都應該能追蹤。 |
-
-如果最小文字列印還沒有跑通，先不要接入圖片、QR Code 或複雜標籤範本。
+參閱 [Dart](/zh-hant/docs/sdk/dart/)、[TypeScript](/zh-hant/docs/sdk/typescript/)、[Java 和 Android](/zh-hant/docs/sdk/java/)、[Swift](/zh-hant/docs/sdk/swift/)或 [Objective-C](/zh-hant/docs/sdk/objective-c/) 範例。報告處理見[錯誤處理](/zh-hant/docs/sdk/errors/)。

@@ -5,113 +5,50 @@ sidebar:
   order: 5
 ---
 
-import SdkApiReference from '../../../../../components/docs/SdkApiReference.astro';
+## 二つのフレームワークをリンクする
 
+Nib 2.0.0 の `Nib.xcframework` と ALLBlue 0.2.8 の `ALLBlue.xcframework` を一緒に追加します。最終アプリに各静的フレームワークを一度だけリンクします。Nib リリースのリンク情報を使うか、その情報に従ってプラットフォームライブラリと Apple フレームワークを追加します。同梱のプライバシーリソースを保ち、[導入前の確認](/ja/docs/sdk/prerequisites/)に従ってアプリを設定します。ALLBlue バイナリは [0.2.8 リリース](https://github.com/fewensa/allblue/releases/tag/v0.2.8)から入手できます。
 
-Objective-C SDK は、既存の iOS プロジェクト、Objective-C / Swift 混在プロジェクト、framework または `Nib.xcframework` 形式で配布されるプロジェクトに適しています。標準の入口ヘッダーは次のとおりです。
+## TCP で印刷する
 
-```objc
-#import <Nib/Nib.h>
-```
-
-## Framework 内容
-
-| モジュール | よく使う型 |
-| --- | --- |
-| Core | `BNDevice`、`BNScript`、`BNWritePipeline`、`BNReceiveSource`、`BNQueryDispatcher`。 |
-| BLE | `BNBleCentral`、`BNBleDevice`、`BNBleConnectionOptions`、credit フロー制御。 |
-| Boxliy dialects | `BNEscBoxliy`、`BNTsplBoxliy`、`BNCpclBoxliy` とレスポンス parser。 |
-| Aryten dialects | `BNEscAryten`、`BNTsplAryten`、`BNCpclAryten`。 |
-| Lin8inch dialects | `BNEscLin8inch`、`BNTsplLin8inch`。 |
-| Image helpers | 配布パッケージで利用可能な画像準備と印刷補助機能。 |
-
-## Core オブジェクト
-
-`BNDevice` は最小デバイス契約です。
+選んだアドレスを渡してバックグラウンドキューから呼び出します。引き継ぎに成功した時点でブリッジが C チャネルを所有します。シリアルコールバックキューを使用し、コールバックと非同期クローズの完了を待ちます。
 
 ```objc
-@protocol BNDevice <NSObject>
-
-@property(nonatomic, copy, readonly) NSString *name;
-@property(nonatomic, assign, readonly) BOOL connected;
-
-- (BOOL)writeData:(NSData *)data error:(NSError **)error;
-- (NSData *)readWithTimeout:(NSTimeInterval)timeout error:(NSError **)error;
-- (BOOL)closeWithError:(NSError **)error;
-
-@end
-```
-
-`BNScript` は構築済みの `NSData` を保持し、`BNWritePipeline` は `chunkSize` に従って `BNDevice` へ分割書き込みします。
-
-## 初回印刷
-
-```objc
+#import <Foundation/Foundation.h>
+#import <ALLBlue/allblue.h>
 #import <Nib/Nib.h>
 
-id<BNDevice> connectedDevice = /* BLE 或平台设备 */;
+void PrintOnce(const char *host,
+               void (^done)(BNWriteReport * _Nullable, NSError * _Nullable)) {
+    allblue_tcp_endpoint_t endpoint = BNAllBluePrinterTCPEndpoint(host, 9100, NULL);
+    allblue_channel_t *raw = NULL;
+    allblue_status_t status = allblue_open_tcp(&endpoint, &raw);
+    if (status != ALLBLUE_OK) {
+        done(nil, [NSError errorWithDomain:@"ExamplePrinterOpen" code:status userInfo:nil]);
+        return;
+    }
 
-BNTsplAryten *printer = [[BNTsplAryten alloc] init];
-BNScript *script = [[[[[printer sizeWithWidth:40 height:30]
-    cls]
-    textAtX:20 y:20 content:@"NIB SDK"]
-    print]
-    script];
+    dispatch_queue_t queue = dispatch_queue_create("example.printer", DISPATCH_QUEUE_SERIAL);
+    NSError *error = nil;
+    id<BNNibChannel> channel = [BNAllBlueChannel adoptChannel:raw callbackQueue:queue error:&error];
+    if (!channel) {
+        allblue_channel_close(raw);
+        allblue_channel_free(raw);
+        done(nil, error);
+        return;
+    }
 
-BNWritePipeline *pipeline = [[BNWritePipeline alloc] initWithDevice:connectedDevice chunkSize:512];
-
-NSError *error = nil;
-BOOL ok = [pipeline writeScript:script error:&error];
+    BNEscBoxliy *job = [[[BNEscBoxliy alloc] init] text:@"Hello"];
+    [job newLine];
+    [job sendToChannel:channel options:[BNWriteOptions new] completion:^(BNWriteReport *report) {
+        if (report.outcome == BNWriteOutcomeDeliveryUnknown) {
+            NSLog(@"Delivery unknown. Check the printer before sending another job.");
+        }
+        [channel closeWithCompletion:^{ done(report, nil); }];
+    }];
+}
 ```
 
-デバイスが ESC のレシート形式出力を使う場合は、`BNEscBoxliy` で `BNScript` を構築することもできます。どの方言を使う場合でも、実際の書き込みは `BNDevice` または `BNWritePipeline` に任せます。
+送信専用 USB またはカスタムチャネルには、確認済みの `BNChannelFeatures` を引き継ぎ時に渡します。`BNNibChannel` はバイトと状態の監視、任意のパケット監視とプル読み取りを提供します。`BNWriteOptions` には期限やキャンセルシグナルを指定できます。
 
-## BLE 導入
-
-BLE の入口は `BNBleCentral` です。よくある流れは次のとおりです。
-
-1. `BNBleCentral` を作成します。
-2. `startDiscoveryWithDisconnectConnectedDevice:useMac:timeout:serviceUUIDs:discovered:error:` を呼び出してスキャンします。
-3. `BNBleDiscoveredDevice` を選びます。
-4. `BNBleConnectionOptions` を作成し、デバイスに合わせて service、write、read、write mode、credit を設定します。
-5. `connectDiscoveredDevice:options:completion:` を呼び出して `BNBleDevice` を取得します。
-6. 方言ビルダーでスクリプトを生成します。
-7. `BNWritePipeline` または `BNBleDevice` で書き込みます。
-
-`BNBleConnectionOptions` では `writeMode` を設定できます。これは `BNBleWriteMode` の with response / without response 書き込みモードに対応します。
-
-## BLE credit フロー制御
-
-credit API は `BNBleCredit.h` にあります。
-
-| API | 用途 |
-| --- | --- |
-| `BNBleCreditOptions` | credit の有効化、UUID、初期 credit、MTU、戦略、fallback を設定します。 |
-| `BNBleLaneCreditWriter` | lane-credit writer。 |
-| `BNBleSignalCreditWriter` | signal-credit writer。 |
-| `BNBleFlowControlStrategy` | カスタムフロー制御戦略プロトコル。 |
-
-`[BNBleCreditOptions defaultOptions]` は `FF00` service、`FF02` write、`FF01` read、`FF03` credit notify を使い、初期 credit は `1`、初期 MTU は `20`、payload overhead は `3` です。通常の `BNBleConnectionOptions` はデフォルトで credit を有効にしません。デバイスが credit 通知を必要とする場合だけ `creditOptions` を設定します。
-
-## 受信、クエリ、解析
-
-Core の受信とクエリの型には、`BNReceiveSource`、`BNCallbackReceiveSource`、`BNPollingReceiveSource`、`BNReceiveListener`、`BNQueryDispatcher`、`BNPendingQuery`、`BNResponseMatcher` があります。BLE デバイスも `receiveSource` を公開しており、通知応答に利用できます。
-
-Boxliy 方言 parser 名は次のとおりです。
-
-| 方言 | parser |
-| --- | --- |
-| ESC | `BNEscResponseParser` |
-| TSPL | `BNTsplResponseParser` |
-| CPCL | `BNCpclResponseParser` |
-
-「クエリ命令を送信し、応答を待ち、parser を呼び出す」処理は印刷セッション層に担当させ、UI 層は結果表示だけを行うことをおすすめします。
-
-<SdkApiReference sdk="objective-c" locale="ja" />
-
-## 実践上のおすすめ
-
-- 実機で Bluetooth 権限、前後景切り替え、切断後の再接続、連続印刷を検証してください。
-- 大きな画像とラベルテンプレートは、どちらも `BNWritePipeline` で分割書き込みしてください。
-- UUID、write mode、credit 戦略は、具体的な機種に合わせて確認する必要があります。
-- Objective-C と Swift の混在時は、テンプレート層を通常の SDK 型のまま保ち、ページライフサイクルへ直接依存しないようにしてください。
+[オフラインの例](/ja/docs/sdk/quickstart/#offline-example) · [エラー処理](/ja/docs/sdk/errors/)
