@@ -9,13 +9,13 @@ sidebar:
 
 `boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、[固定した Nib コミット](/ja/docs/sdk/#nib-source)を使用してください。ALLBlue 0.2.9 は公開パッケージレジストリと GitHub Releases から入手できます。
 
-macOS 上で[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)から `just package-swift` を実行します。チェックアウト内の `sdk/swift/build/editions/nib-standard` をローカル SwiftPM パッケージとして追加し、ターゲットに `Nib` プロダクトを追加します。Apple 版には `NibCore` と `NibALLBlue` もあります。Linux 版が提供する Nib プロダクトはオフライン用です。Apple のアプリで `ALLBlue` をインポートするなら、次の依存を宣言し、ターゲットに `allblue-swift` パッケージの `ALLBlue` プロダクトを追加します。
+macOS 上で[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)から `just package-swift` を実行します。`sdk/swift/build/editions/nib-standard` をローカル SwiftPM パッケージとして追加し、ターゲットに `Nib` プロダクトを追加します。Apple 版の `NibCore` は上流の `ALLBlue` プロダクトに直接依存します。Linux 版はオフライン用です。Apple アプリが `ALLBlue` をインポートする場合、同じバージョンを厳密に指定し、`allblue-swift` の `ALLBlue` プロダクトをターゲットに追加します。
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.9")
 ```
 
-Apple 版は iOS 13 と macOS 10.15 以上に対応し、一つの静的 ALLBlue バイナリをリンクします。マニフェストは Objective-C、Foundation、CoreFoundation、CoreBluetooth、ExternalAccessory、Security に加え、iOS では NetworkExtension と SystemConfiguration、macOS では IOKit と IOBluetooth を設定します。[Apple の権限](/ja/docs/sdk/prerequisites/#host-requirements)を確認してください。
+Apple 版は iOS 13 と macOS 10.15 に対応します。マニフェストは両方に Network、iOS に NetworkExtension と SystemConfiguration を追加します。SwiftPM で `Nib` と Objective-C の `NibObjC` を併用すると、同じ上流の `ALLBlue` 0.2.9 プロダクトが使われ、ネイティブバイナリは一つだけリンクされます。[Apple の権限](/ja/docs/sdk/prerequisites/#host-requirements)を確認してください。
 
 ## TCP で印刷する
 
@@ -28,9 +28,9 @@ import Nib
 func printOnce(host: String) async throws -> WriteReport {
     let endpoint = PrinterEndpointPreset.printerTcpEndpoint(host: host, port: 9100)
     let raw = try await ALLBlue.open(endpoint)
-    let channel: AllBlueNibChannel
+    let channel: AllBlueChannel
     do {
-        channel = try AllBlueNibChannel(adopting: raw, endpoint: endpoint)
+        channel = try AllBlueChannel.fromAllBlue(raw, endpoint: endpoint)
     } catch {
         raw.close()
         throw error
@@ -45,5 +45,7 @@ func printOnce(host: String) async throws -> WriteReport {
 ```
 
 実行中の書き込みにはタスクのキャンセルを使い、返されたレポートを確認します。`watchBytes()`、`watchPackets()`、`watchState()` は非同期ストリームを返します。受信経路の選択前にチャネルの機能を確認します。
+
+検出の前に `ALLBlue.supportedTransports` を確認します。`PrinterEndpointPreset` は `printerBleProfile`、`printerSppEndpoint`、`printerMfiEndpoint`、`printerUsbPrintEndpoint`、`printerTcpEndpoint` を提供します。USB には検出した機器と確認済みの設定を渡します。TCP ではネットワークバインドを指定できます。
 
 [オフラインの例](/ja/docs/sdk/quickstart/#offline-example) · [エラー処理](/ja/docs/sdk/errors/)

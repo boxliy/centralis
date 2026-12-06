@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Nib 2.0 は印刷コマンドを生成し、`NibChannel` 経由で送ります。実機に接続する場合は ALLBlue 0.2.9 でエンドポイントを選んでオープンし、Nib ブリッジにチャネルを渡します。移行時は、アプリの接続箇所で以前の機器・通信ラッパーをこの手順に置き換えます。
+Nib 2.0 は印刷コマンドを生成します。ALLBlue 0.2.9 で機器を選択して開きます。一方向の印刷では生成したバイト列を ALLBlue で送り、`send`、ステータスクエリ、プリンターセッションにはオープン済みのチャネルを Nib コアに渡します。
 
 ## はじめに
 
@@ -15,20 +15,20 @@ Nib 2.0 は印刷コマンドを生成し、`NibChannel` 経由で送ります�
 
 ## パッケージの選択
 
-標準エディションは主要な方言を一つの依存関係で提供します。オフラインでコマンドを生成する場合はコアと個別の方言を選べます。実機との通信にはブリッジと ALLBlue のホストランタイムを追加します。
+一般的な方言とコア API をまとめて使うには標準エディションを選びます。オフラインでコマンドを生成するにはコアと個別の方言を使います。実機に接続するにはホストに対応する ALLBlue 0.2.9 ランタイムを追加します。
 
 <span id="nib-source"></span>
 
-`boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、固定した Nib コミット [`9b1583c7aec8f64015046e4f1a25113bbe3fdd13`](https://github.com/boxliy/nib/tree/9b1583c7aec8f64015046e4f1a25113bbe3fdd13)を使用してください。ALLBlue 0.2.9 は公開パッケージレジストリと GitHub Releases から入手できます。
+`boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、固定した Nib コミット [`539eafbd50300a7d2caa17523ea5fd71e3d10b7e`](https://github.com/boxliy/nib/tree/539eafbd50300a7d2caa17523ea5fd71e3d10b7e)を使用してください。ALLBlue 0.2.9 は公開パッケージレジストリと GitHub Releases から入手できます。
 
 固定したソースから Nib 2.0.0 のローカルエディションをビルドします。各言語ページのパッケージ作成コマンドは `nib` のチェックアウトで実行します。TypeScript、Java、Swift、Objective-C では隣に [Pxlab リポジトリ](https://github.com/boxliy/pxlab)のチェックアウトが必要です。Dart は固定された Pxlab 依存関係を Git から解決します。
 
 ```sh
 git clone https://github.com/boxliy/nib.git
-git -C nib checkout --detach 9b1583c7aec8f64015046e4f1a25113bbe3fdd13
+git -C nib checkout --detach 539eafbd50300a7d2caa17523ea5fd71e3d10b7e
 ```
 
-- [Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)
+- [Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://github.com/boxliy/nib/blob/539eafbd50300a7d2caa17523ea5fd71e3d10b7e/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart と Flutter](/ja/docs/sdk/dart/)
 - [TypeScript](/ja/docs/sdk/typescript/)
 - [Java と Android](/ja/docs/sdk/java/)

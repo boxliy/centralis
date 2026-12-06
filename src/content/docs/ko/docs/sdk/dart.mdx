@@ -9,7 +9,7 @@ sidebar:
 
 `boxliy/nib`과 소스 빌드에 필요한 `boxliy/pxlab`은 사용 자격이 있는 Qishu/Boxliy 고객과 통합 업체를 위한 비공개 저장소입니다. Nib 2.0.0은 Qishu/Boxliy 온보딩 또는 [지원 채널](#wechat-contact)에서 제공하는 사전 빌드 에디션을 사용하세요. 소스에서 빌드하려면 GitHub 저장소 접근 권한을 요청하고 [고정된 Nib 커밋](/ko/docs/sdk/#nib-source)을 사용하세요. ALLBlue 0.2.9은 공개 패키지 레지스트리와 GitHub Releases에서 받을 수 있습니다.
 
-[고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-dart`를 실행합니다. `sdk/dart/build/editions/nib-standard/nib`를 앱 기준 상대 경로로 `pubspec.yaml`의 `nib` 경로 의존성에 추가합니다. 생성된 `packages/`와 `nib/`는 같은 상위 디렉터리에 둡니다. Dart `>=3.9.0 <4.0.0`이 필요합니다. 호스트 API에는 `allblue: 0.2.9`을, Flutter 플러그인이 필요하면 `allblue_flutter: 0.2.9`도 추가합니다.
+[고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-dart`를 실행합니다. 앱의 `pubspec.yaml`에 `sdk/dart/build/editions/nib-standard/nib`를 앱 기준 상대 경로로 지정하여 `nib` 의존성을 추가하고, 생성된 `packages/`를 `nib/` 옆에 둡니다. SDK는 Dart `>=3.9.0 <4.0.0`이 필요하고 `nib_core`는 `allblue_core: 0.2.9`를 사용합니다. 호스트 API에는 `allblue: 0.2.9`를 추가합니다. Flutter 3.47.4를 사용하고 네이티브 전송 등록에는 `allblue_flutter: 0.2.9`를 추가합니다.
 
 ## TCP로 인쇄하기
 
@@ -24,7 +24,7 @@ Future<WriteReport> printOnce(String host) async {
   final raw = await ab.ALLBlue.open(endpoint);
   NibChannel? channel;
   try {
-    final adopted = AllBlueNibChannel(raw, endpoint: endpoint);
+    final adopted = NibChannel.fromAllBlue(raw, endpoint: endpoint);
     channel = adopted;
     final job = EscAryten()..text('Hello')..newLine();
     final report = await adopted.write(job.bytes());
@@ -42,6 +42,8 @@ Future<WriteReport> printOnce(String host) async {
 }
 ```
 
-`watchBytes()`로 응답 바이트를 구독합니다. 패킷 구독이나 직접 읽기 전 `channel.features`를 확인합니다. 채널을 넘겨받을 때 선택한 엔드포인트도 전달하면 송신 전용 USB를 구분할 수 있습니다. 시간 제한과 취소를 위해 `WriteOptions`에 `Duration`과 선택적 `NibCancellation`을 지정합니다.
+응답 바이트에는 `watchBytes()`를 사용합니다. `NibChannel.fromAllBlue`에 선택한 엔드포인트를 전달하고 패킷 구독이나 직접 읽기 전에 `channel.features`를 확인합니다. 코어는 엔드포인트로 출력 전용 USB를 식별합니다. `WriteOptions`에 `Duration`과 선택적 `NibCancellation`을 지정합니다.
+
+에디션은 `nib_core`의 `printerBleProfile`(`ivtFf03: true`로 IVT 활성화), `printerSppEndpoint`(선택적 MFi 프로토콜), `printerUsbPrintEndpoint`(선택한 USB 엔드포인트 보존), `printerTcpEndpoint`(선택적 네트워크 바인딩)를 다시 내보냅니다.
 
 [오프라인 예제](/ko/docs/sdk/quickstart/#offline-example) · [오류 처리](/ko/docs/sdk/errors/)

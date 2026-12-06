@@ -15,7 +15,7 @@ sidebar:
 
 | 主機 | 要求 |
 | --- | --- |
-| Dart 和 Flutter | Dart `>=3.9.0 <4.0.0`。需要 Flutter 原生存取時安裝 ALLBlue Flutter 外掛程式，並在應用程式中宣告平台權限。 |
+| Dart 和 Flutter | Dart `>=3.9.0 <4.0.0`。Flutter 應用程式使用 Flutter 3.47.4。需要原生傳輸時，加入 `allblue_flutter: 0.2.9` 並宣告所需的平台權限。 |
 | Android | Nib AAR 最低為 API 26，兼容 Java 8 源程式碼。按傳輸方式宣告藍牙、USB 或網路權限。系統和目標 SDK 都達到 Android 17（API 37）時，需要宣告 `android.permission.ACCESS_LOCAL_NETWORK`，並從前台 Activity 請求權限。附近 Wi-Fi 和熱點操作有獨立的權限要求，適用時包括 `NEARBY_WIFI_DEVICES`。 |
 | Java 桌面 | 使用 Java 8 或更高版本及對應的 ALLBlue 桌面執行環境。 |
 | Apple | 最低 iOS 13 和 macOS 10.15。設定 `NSLocalNetworkUsageDescription`。瀏覽或發佈 Bonjour 服務時，在 `NSBonjourServices` 列出實際服務類型，例如 `_pdl-datastream._tcp` 和 `_printer._tcp`。iOS 原始多點傳送或廣播可能需要簽名包含多點傳送授權。按用途檢查藍牙使用說明、沙盒網路權限和熱點授權。 |

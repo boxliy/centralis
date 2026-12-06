@@ -9,13 +9,13 @@ sidebar:
 
 `boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
-On macOS, run `just package-swift` from the [pinned Nib checkout](/docs/sdk/#nib-source). Add `sdk/swift/build/editions/nib-standard` from that checkout as a local SwiftPM package and add its `Nib` product to your target. The Apple edition also exposes `NibCore` and `NibALLBlue`. The separate Linux edition supplies only offline Nib products. In an Apple app that imports `ALLBlue`, declare this dependency and add product `ALLBlue` from package `allblue-swift` to the target.
+On macOS, run `just package-swift` from the [pinned Nib checkout](/docs/sdk/#nib-source). Add `sdk/swift/build/editions/nib-standard` as a local SwiftPM package and add its `Nib` product to your target. Apple `NibCore` depends directly on the upstream `ALLBlue` product. The Linux edition supports offline use. If your Apple app imports `ALLBlue`, declare the same exact dependency and add the `ALLBlue` product from `allblue-swift` to your target.
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.9")
 ```
 
-The Apple edition supports iOS 13 and macOS 10.15 and links a single ALLBlue static binary. Its manifest configures Objective-C, Foundation, CoreFoundation, CoreBluetooth, ExternalAccessory and Security, plus NetworkExtension and SystemConfiguration on iOS, and IOKit and IOBluetooth on macOS. Check the app's [Apple permissions](/docs/sdk/prerequisites/#host-requirements).
+The Apple edition supports iOS 13 and macOS 10.15. Its manifest adds Network on both platforms and NetworkExtension and SystemConfiguration on iOS. When combining `Nib` with the Objective-C `NibObjC` SwiftPM product, both use the same upstream `ALLBlue` 0.2.9 product and link one native binary. Check the app’s [Apple permissions](/docs/sdk/prerequisites/#host-requirements).
 
 ## Print over TCP
 
@@ -28,9 +28,9 @@ import Nib
 func printOnce(host: String) async throws -> WriteReport {
     let endpoint = PrinterEndpointPreset.printerTcpEndpoint(host: host, port: 9100)
     let raw = try await ALLBlue.open(endpoint)
-    let channel: AllBlueNibChannel
+    let channel: AllBlueChannel
     do {
-        channel = try AllBlueNibChannel(adopting: raw, endpoint: endpoint)
+        channel = try AllBlueChannel.fromAllBlue(raw, endpoint: endpoint)
     } catch {
         raw.close()
         throw error
@@ -45,5 +45,7 @@ func printOnce(host: String) async throws -> WriteReport {
 ```
 
 Use task cancellation to signal an in-flight write and inspect the resulting report. `watchBytes()`, `watchPackets()` and `watchState()` return asynchronous streams. Check the channel's receive features before selecting a track.
+
+Check `ALLBlue.supportedTransports` before discovery. `PrinterEndpointPreset` provides `printerBleProfile`, `printerSppEndpoint`, `printerMfiEndpoint`, `printerUsbPrintEndpoint` and `printerTcpEndpoint`. Supply the discovered USB device and confirmed options, or provide an optional network binding for TCP.
 
 [Offline example](/docs/sdk/quickstart/#offline-example) · [Error handling](/docs/sdk/errors/)

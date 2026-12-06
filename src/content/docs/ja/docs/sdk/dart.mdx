@@ -9,7 +9,7 @@ sidebar:
 
 `boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、[固定した Nib コミット](/ja/docs/sdk/#nib-source)を使用してください。ALLBlue 0.2.9 は公開パッケージレジストリと GitHub Releases から入手できます。
 
-[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)で `just package-dart` を実行します。`sdk/dart/build/editions/nib-standard/nib` をアプリからの相対パスで `pubspec.yaml` の `nib` パス依存に追加します。生成された `packages/` と `nib/` は同じ親ディレクトリに置きます。Dart `>=3.9.0 <4.0.0` が必要です。ホスト API には `allblue: 0.2.9` を、Flutter プラグインが必要な場合は `allblue_flutter: 0.2.9` を追加します。
+[固定した Nib のチェックアウト](/ja/docs/sdk/#nib-source)で `just package-dart` を実行します。`sdk/dart/build/editions/nib-standard/nib` をアプリからの相対パスで `pubspec.yaml` に `nib` として追加し、生成された `packages/` を `nib/` の隣に置きます。SDK は Dart `>=3.9.0 <4.0.0` を必要とし、`nib_core` は `allblue_core: 0.2.9` を使います。ホスト API には `allblue: 0.2.9` を追加します。Flutter 3.47.4 を使い、ネイティブ通信の登録には `allblue_flutter: 0.2.9` を追加します。
 
 ## TCP で印刷する
 
@@ -24,7 +24,7 @@ Future<WriteReport> printOnce(String host) async {
   final raw = await ab.ALLBlue.open(endpoint);
   NibChannel? channel;
   try {
-    final adopted = AllBlueNibChannel(raw, endpoint: endpoint);
+    final adopted = NibChannel.fromAllBlue(raw, endpoint: endpoint);
     channel = adopted;
     final job = EscAryten()..text('Hello')..newLine();
     final report = await adopted.write(job.bytes());
@@ -42,6 +42,8 @@ Future<WriteReport> printOnce(String host) async {
 }
 ```
 
-`watchBytes()` は応答バイトの Dart ストリームを返します。パケット監視やプル読み取りの前に `channel.features` を確認します。選択したエンドポイントを引き継ぎ時に渡すと送信専用 USB を判別できます。期限とキャンセルには `WriteOptions` に `Duration` と任意の `NibCancellation` を指定します。
+応答バイト列には `watchBytes()` を使います。`NibChannel.fromAllBlue` に選択したエンドポイントを渡し、パケット監視やプル読み取りの前に `channel.features` を確認します。コアが出力専用 USB を判別するためにエンドポイントを使います。`WriteOptions` に `Duration` と任意の `NibCancellation` を指定できます。
+
+エディションは `nib_core` の `printerBleProfile`（`ivtFf03: true` で IVT を有効化）、`printerSppEndpoint`（MFi プロトコルを指定可能）、`printerUsbPrintEndpoint`（選択した USB エンドポイントを保持）、`printerTcpEndpoint`（ネットワークバインドを指定可能）を再エクスポートします。
 
 [オフラインの例](/ja/docs/sdk/quickstart/#offline-example) · [エラー処理](/ja/docs/sdk/errors/)

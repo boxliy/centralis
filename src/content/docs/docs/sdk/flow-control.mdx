@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-ALLBlue 0.2.9 owns transport framing, MTU, chunking and credit pacing. Configure the BLE service, write, notify and flow characteristics, response flag and any custom credit parser on the ALLBlue profile before opening. Nib passes the write mode from `WriteOptions` to the bridge.
+ALLBlue 0.2.9 owns transport framing, MTU, chunking and credit pacing. The Nib core BLE presets use service FF00, write FF02 and notify FF01. Enable IVT explicitly for FF03 credit pacing. For other firmware, set the UUIDs, write response flag and any custom credit parser in the ALLBlue profile before opening. Nib core forwards the write mode from `WriteOptions` to ALLBlue.
 
 ## Write modes
 

@@ -17,19 +17,20 @@ Git 리비전을 고정한 Nib 에디션과 ALLBlue 0.2.9에 `net` 기능을 사
 
 ```toml
 [dependencies]
-nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "9b1583c7aec8f64015046e4f1a25113bbe3fdd13", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "539eafbd50300a7d2caa17523ea5fd71e3d10b7e", features = ["net"] }
 allblue = { version = "=0.2.9", default-features = false, features = ["net"] }
 ```
 
 ```rust
 use allblue::ALLBlue;
-use nib_standard::bridge::{AllBlueNibChannel, printer_tcp_endpoint};
-use nib_standard::{EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport};
+use nib_standard::{
+    EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport, from_allblue, printer_tcp_endpoint,
+};
 
 fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     let endpoint = printer_tcp_endpoint(host, 9100, None);
-    let raw = ALLBlue::open(endpoint)?;
-    let channel = AllBlueNibChannel::new(raw)?;
+    let raw = ALLBlue::open(endpoint.clone())?;
+    let channel = from_allblue(raw, Some(&endpoint.into()))?;
     let mut job = EscBoxliy::new();
     job.text("Hello").new_line();
     let report = job.send(&channel, &WriteOptions::default());
@@ -42,6 +43,8 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     Ok(report)
 }
 ```
+
+Rust 전송 기능은 기본으로 비활성화되어 있습니다. 필요에 따라 `nib-standard`의 `ble`, `classic`, `usb`, `serial`, `net` 또는 `all-transports`를 활성화합니다. `allblue::supported_transports()`로 호스트 지원을 확인합니다. 에디션은 `printer_ble_endpoint`, `printer_spp_endpoint`, `printer_mfi_endpoint`, 검색된 기기용 `printer_usb_endpoint`, `printer_serial_endpoint`를 다시 내보냅니다. USB의 백엔드와 IN/OUT 엔드포인트를 보존합니다. TCP의 경우 `printer_tcp_endpoint`의 마지막 인자로 네트워크 바인딩을 지정할 수 있습니다. Windows에서 프린터 클래스 인터페이스가 확인되고 백엔드와 엔드포인트 설정이 자동이면 `printer_usb_print_endpoint`로 USB Print를 선택할 수 있습니다.
 
 <span id="offline-example"></span>
 

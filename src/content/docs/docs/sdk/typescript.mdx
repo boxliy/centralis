@@ -1,6 +1,6 @@
 ---
 title: TypeScript SDK
-description: NIB printer SDK integration guide for Web, mini-programs, Node, and bridge runtimes.
+description: NIB printer SDK integration guide for Web, mini-programs, and Node runtimes.
 sidebar:
   order: 3
 ---
@@ -18,20 +18,23 @@ Run `just package-ts` from the [pinned Nib checkout](/docs/sdk/#nib-source). In 
 | Node TCP and UDP | `@allbluex/net` |
 | WeChat, UniApp or Taro | `@allbluex/miniapp` |
 
+Check the host facade’s `ALLBlue.supportedTransports()` before discovery, including with `@allbluex/net`. Core exports `printerBleProfile` (chunked by default, with opt-in IVT and custom profiles), `printerSppEndpoint` (including MFi options), `printerUsbPrintEndpoint` and `printerTcpEndpoint` (optional network binding). With `windows` set to `true`, the USB preset selects USB Print only for a known printer-class interface with no explicit backend preference.
+
 ## Print over TCP in Node
 
 Pass the address selected in the app and adjust port 9100 if needed. `EscBoxliy.text()` encodes text to bytes. Confirm the printer code page for characters outside ASCII.
 
 ```ts
 import { ALLBlue } from '@allbluex/node';
-import { adaptAllBlueChannel, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
+import { fromAllBlue, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
 import type { NibChannel, WriteReport } from '@boxliy/nib';
 
 export async function printOnce(host: string): Promise<WriteReport> {
-  const raw = await ALLBlue.open(printerTcpEndpoint(host, 9100));
+  const endpoint = printerTcpEndpoint(host, 9100);
+  const raw = await ALLBlue.open(endpoint);
   let channel: NibChannel | undefined;
   try {
-    channel = adaptAllBlueChannel(raw);
+    channel = fromAllBlue(raw, endpoint);
     const report = await EscBoxliy.create().text('Hello').newLine().send(channel);
     if (report.outcome === 'deliveryUnknown') {
       console.error('Delivery unknown. Check the printer before sending another job.');
@@ -61,6 +64,6 @@ export function printerHost(api: MiniAppApi) {
 }
 ```
 
-BLE in MiniApp exposes byte watching and pull reads. Use a stream reader with `getReader()`, `cancel()` and `releaseLock()` on hosts without async iteration. For a known send-only USB endpoint, adopt with `{ packets: false, pullRead: false }`. Write options accept `timeoutMs` and an `AbortSignal`.
+For browser and MiniApp apps, use `@nib/core` and compatible dialect entry points. Pass the endpoint and `{ host: "miniapp" }` to `fromAllBlue` in MiniApp. BLE supports byte watching and pull reads there. Check packet support separately. Use `getReader()`, `cancel()` and `releaseLock()` on hosts without async iteration. Pass the selected USB endpoint so core can detect output-only selections. Write options accept `timeoutMs` and an `AbortSignal`.
 
 [Offline example](/docs/sdk/quickstart/#offline-example) · [Error handling](/docs/sdk/errors/)

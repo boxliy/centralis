@@ -18,4 +18,6 @@ A write report describes transport evidence. A printer status or completion rece
 
 Use the binding's query dispatcher (`QueryDispatcher` or `BNQueryDispatcher`) with a frame decoder and response matcher. Attach the subscription before the write, keep one pending query, set a deadline and use a correlation field or checksum when the dialect provides it. A Nib receive queue is bounded to 256 entries. On overflow, fail the affected query. Some native streams lack drop diagnostics, so also reject malformed, oversized or incomplete frames. After timeout, data loss or uncertain delivery, discard an uncorrelated session so a late reply cannot satisfy the next request.
 
+For a real device, bind the open ALLBlue channel and its selected endpoint in Nib core before creating the dispatcher. Use separate write and response timeouts. Enable packet watching and pull reads independently according to the channel features and endpoint evidence.
+
 ESC, TSPL and CPCL parsers cover common status, battery, model, version and serial-number replies where the dialect and firmware support them. Some dialects also handle names, MAC addresses and unsolicited events. A parser can return an unknown response for an unrecognized format. A receive failure instead arrives through the channel's error path.

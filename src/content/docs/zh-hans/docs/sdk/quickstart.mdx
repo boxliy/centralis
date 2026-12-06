@@ -17,19 +17,20 @@ sidebar:
 
 ```toml
 [dependencies]
-nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "9b1583c7aec8f64015046e4f1a25113bbe3fdd13", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "539eafbd50300a7d2caa17523ea5fd71e3d10b7e", features = ["net"] }
 allblue = { version = "=0.2.9", default-features = false, features = ["net"] }
 ```
 
 ```rust
 use allblue::ALLBlue;
-use nib_standard::bridge::{AllBlueNibChannel, printer_tcp_endpoint};
-use nib_standard::{EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport};
+use nib_standard::{
+    EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport, from_allblue, printer_tcp_endpoint,
+};
 
 fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     let endpoint = printer_tcp_endpoint(host, 9100, None);
-    let raw = ALLBlue::open(endpoint)?;
-    let channel = AllBlueNibChannel::new(raw)?;
+    let raw = ALLBlue::open(endpoint.clone())?;
+    let channel = from_allblue(raw, Some(&endpoint.into()))?;
     let mut job = EscBoxliy::new();
     job.text("Hello").new_line();
     let report = job.send(&channel, &WriteOptions::default());
@@ -42,6 +43,8 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     Ok(report)
 }
 ```
+
+Rust 默认关闭传输特性。在 `nib-standard` 上按需启用 `ble`、`classic`、`usb`、`serial`、`net`，或选择 `all-transports`。通过 `allblue::supported_transports()` 检查宿主支持情况。发行版重新导出 `printer_ble_endpoint`、`printer_spp_endpoint`、`printer_mfi_endpoint`、适用于已发现设备的 `printer_usb_endpoint` 和 `printer_serial_endpoint`。USB 需保留选定的后端和 IN/OUT 端点。`printer_tcp_endpoint` 的最后一个参数可指定网络绑定。 在 Windows 上，若已识别出打印机类接口，且后端和端点配置保持自动选择，`printer_usb_print_endpoint` 可以选择 USB Print。
 
 <span id="offline-example"></span>
 

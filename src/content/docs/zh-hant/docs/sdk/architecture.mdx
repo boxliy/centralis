@@ -5,14 +5,15 @@ sidebar:
   order: 4
 ---
 
-Nib 2.0 採用方案 C。各層的職責如下。
+Nib 2.0 直接整合 ALLBlue 0.2.9。
 
 | 層 | 職責 |
 | --- | --- |
 | ALLBlue 0.2.9 | 發現裝置、檢查或請求存取權限、開啟端點，並管理傳輸 I/O、流控、Broadcast-Tee、Hotspot、LocalNetwork 和中斷連線。 |
-| Nib ALLBlue 橋接層（Rust 為 `nib-allblue`） | 接管一條已開啟的 ALLBlue 通道，將其能力、狀態和寫入證據映射到 Nib 類型。 |
-| Nib 核心 | 定義 `NibChannel`、`Pen`、寫入報告、接收通道、查詢分發和離線通道。核心不依賴 ALLBlue。 |
-| 方言和發行版 | 方言建構列印指令並解析回應。發行版打包常用方言、核心類型及按需啓用的橋接層。 |
+| Nib 核心 | 提供 `NibChannel`、`Pen`、寫入報告、接收路徑、查詢分派和離線通道。接收已開啟的 ALLBlue 通道及所選端點，將原生能力、狀態和寫入證據對應至 Nib 類型。 |
+| 方言和發行版 | 方言建構列印指令並解析回應。發行版打包常用方言和核心 API，並在支援的目標上提供 ALLBlue 整合。 |
+
+單向列印可以用方言產生位元組並直接透過 ALLBlue 寫入。使用 Nib 的 `send`、查詢和方言工作階段時，將已開啟的通道綁定至核心。離線建構器和測試通道無需開啟裝置。
 
 ## 選擇方言
 
@@ -24,4 +25,4 @@ ESC、TSPL 和 CPCL 是指令族。Boxliy、Aryten、Gprinter 和 Lin8inch 提�
 
 `boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.9 可從公開套件登錄站和 GitHub Releases 取得。
 
-參閱 [Rust 範例](/zh-hant/docs/sdk/quickstart/#rust-example)或 [Rust 發行版 API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)。
+參閱 [Rust 範例](/zh-hant/docs/sdk/quickstart/#rust-example)或 [Rust 發行版 API](https://github.com/boxliy/nib/blob/539eafbd50300a7d2caa17523ea5fd71e3d10b7e/sdk/rust/editions/nib-standard/src/lib.rs)。

@@ -23,3 +23,5 @@ The confirmation level can be driver accepted, OS accepted, or peer acknowledged
 Never blindly retry `DeliveryUnknown`. Keep the job and report, close the channel, and check a correlated receipt or ask the operator to check the printer. Reconnect and create a fresh session before sending again. Replay only when printer-side evidence or documented idempotency makes it safe. A known unsent suffix is a byte count and may start in the middle of a command. An uncorrelated query session is unsafe after an uncertain send or late reply.
 
 Log the outcome, confirmation level, confirmed bytes, nullable submitted-unknown bytes, unsubmitted bytes, `observesSubmission`, cause code and disconnect reason. A null count means the driver cannot quantify it. It is independent of whether the driver observes submission. Keep job contents and credentials out of routine logs.
+
+Nib core maps native ALLBlue reports for bound channels. Cancellation before submission sends no bytes. If cancellation or a deadline leaves an in-flight write uncertain, Nib closes the link before it can be reused. Keep the native status and disconnect details with the report when available.

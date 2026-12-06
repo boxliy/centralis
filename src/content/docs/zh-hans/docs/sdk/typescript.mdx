@@ -1,6 +1,6 @@
 ---
 title: TypeScript SDK
-description: 面向 Web、小程序、Node 和桥接运行时的 NIB 打印机 SDK 接入说明。
+description: 面向 Web、小程序和 Node 的 NIB 打印机 SDK 接入说明。
 sidebar:
   order: 3
 ---
@@ -18,20 +18,23 @@ sidebar:
 | Node TCP 和 UDP | `@allbluex/net` |
 | 微信、UniApp 或 Taro | `@allbluex/miniapp` |
 
+发现前检查宿主入口的 `ALLBlue.supportedTransports()`，使用 `@allbluex/net` 时也是如此。核心导出 `printerBleProfile`（默认分块，可选 IVT 和自定义配置）、`printerSppEndpoint`（含 MFi 选项）、`printerUsbPrintEndpoint` 和 `printerTcpEndpoint`（可选网络绑定）。将 `windows` 设为 `true` 后，USB 预设仅在确认选中了打印机类接口且没有明确指定后端时选择 USB Print。
+
 ## 在 Node 中通过 TCP 打印
 
 传入应用选定的打印机地址，按需调整端口 9100。`EscBoxliy.text()` 将文本编码成字节。打印非 ASCII 字符前确认打印机代码页。
 
 ```ts
 import { ALLBlue } from '@allbluex/node';
-import { adaptAllBlueChannel, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
+import { fromAllBlue, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
 import type { NibChannel, WriteReport } from '@boxliy/nib';
 
 export async function printOnce(host: string): Promise<WriteReport> {
-  const raw = await ALLBlue.open(printerTcpEndpoint(host, 9100));
+  const endpoint = printerTcpEndpoint(host, 9100);
+  const raw = await ALLBlue.open(endpoint);
   let channel: NibChannel | undefined;
   try {
-    channel = adaptAllBlueChannel(raw);
+    channel = fromAllBlue(raw, endpoint);
     const report = await EscBoxliy.create().text('Hello').newLine().send(channel);
     if (report.outcome === 'deliveryUnknown') {
       console.error('Delivery unknown. Check the printer before sending another job.');
@@ -61,6 +64,6 @@ export function printerHost(api: MiniAppApi) {
 }
 ```
 
-小程序 BLE 提供字节监听和主动读取。宿主不支持异步迭代时，使用 `getReader()`、`cancel()` 和 `releaseLock()`。已知仅发送的 USB 端点应以 `{ packets: false, pullRead: false }` 接管。写入选项接受 `timeoutMs` 和 `AbortSignal`。
+浏览器和小程序使用 `@nib/core` 与兼容的方言入口。小程序调用 `fromAllBlue` 时传入所选端点和 `{ host: "miniapp" }`。BLE 支持字节监听和主动读取，数据包支持需单独检查。宿主不支持异步迭代时，使用 `getReader()`、`cancel()` 和 `releaseLock()`。传入所选的 USB 端点以识别仅输出的设备。写入选项接受 `timeoutMs` 和 `AbortSignal`。
 
 [离线示例](/zh-hans/docs/sdk/quickstart/#offline-example) · [错误处理](/zh-hans/docs/sdk/errors/)

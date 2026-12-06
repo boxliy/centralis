@@ -17,19 +17,20 @@ Enable `net` on the Git-pinned Nib edition and on ALLBlue 0.2.9. Pass the select
 
 ```toml
 [dependencies]
-nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "9b1583c7aec8f64015046e4f1a25113bbe3fdd13", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "539eafbd50300a7d2caa17523ea5fd71e3d10b7e", features = ["net"] }
 allblue = { version = "=0.2.9", default-features = false, features = ["net"] }
 ```
 
 ```rust
 use allblue::ALLBlue;
-use nib_standard::bridge::{AllBlueNibChannel, printer_tcp_endpoint};
-use nib_standard::{EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport};
+use nib_standard::{
+    EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport, from_allblue, printer_tcp_endpoint,
+};
 
 fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     let endpoint = printer_tcp_endpoint(host, 9100, None);
-    let raw = ALLBlue::open(endpoint)?;
-    let channel = AllBlueNibChannel::new(raw)?;
+    let raw = ALLBlue::open(endpoint.clone())?;
+    let channel = from_allblue(raw, Some(&endpoint.into()))?;
     let mut job = EscBoxliy::new();
     job.text("Hello").new_line();
     let report = job.send(&channel, &WriteOptions::default());
@@ -42,6 +43,8 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     Ok(report)
 }
 ```
+
+Rust transport features are off by default. Enable `ble`, `classic`, `usb`, `serial` or `net` on `nib-standard` as needed, or select `all-transports`. Use `allblue::supported_transports()` to check the host. The edition re-exports `printer_ble_endpoint`, `printer_spp_endpoint` and `printer_mfi_endpoint`, `printer_usb_endpoint` for a discovered device, and `printer_serial_endpoint`. For USB, keep the selected backend and IN/OUT endpoints. For TCP, the last argument to `printer_tcp_endpoint` is an optional network binding. On Windows, `printer_usb_print_endpoint` can select USB Print for an identified printer-class interface when the caller has left the backend and endpoint configuration automatic.
 
 <span id="offline-example"></span>
 

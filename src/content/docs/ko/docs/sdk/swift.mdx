@@ -9,13 +9,13 @@ sidebar:
 
 `boxliy/nib`과 소스 빌드에 필요한 `boxliy/pxlab`은 사용 자격이 있는 Qishu/Boxliy 고객과 통합 업체를 위한 비공개 저장소입니다. Nib 2.0.0은 Qishu/Boxliy 온보딩 또는 [지원 채널](#wechat-contact)에서 제공하는 사전 빌드 에디션을 사용하세요. 소스에서 빌드하려면 GitHub 저장소 접근 권한을 요청하고 [고정된 Nib 커밋](/ko/docs/sdk/#nib-source)을 사용하세요. ALLBlue 0.2.9은 공개 패키지 레지스트리와 GitHub Releases에서 받을 수 있습니다.
 
-macOS의 [고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-swift`를 실행합니다. 체크아웃 내 `sdk/swift/build/editions/nib-standard`를 로컬 SwiftPM 패키지로 추가하고 타깃에 `Nib` 제품을 추가합니다. Apple 에디션은 `NibCore`와 `NibALLBlue`도 제공합니다. 별도의 Linux 에디션은 오프라인 Nib 제품을 제공합니다. Apple 앱에서 `ALLBlue`를 가져오려면 아래 의존성을 선언하고 타깃에 `allblue-swift` 패키지의 `ALLBlue` 제품을 추가하세요.
+macOS의 [고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-swift`를 실행합니다. `sdk/swift/build/editions/nib-standard`를 로컬 SwiftPM 패키지로 추가하고 타깃에 `Nib` 제품을 추가합니다. Apple의 `NibCore`는 업스트림 `ALLBlue` 제품에 직접 의존합니다. Linux 에디션은 오프라인 사용을 지원합니다. Apple 앱에서 `ALLBlue`를 가져오려면 동일한 버전을 정확히 지정하고 `allblue-swift`의 `ALLBlue` 제품을 타깃에 추가합니다.
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.9")
 ```
 
-Apple 에디션은 iOS 13과 macOS 10.15를 지원하며 ALLBlue 정적 바이너리 하나를 링크합니다. 매니페스트는 Objective-C, Foundation, CoreFoundation, CoreBluetooth, ExternalAccessory, Security와 함께 iOS의 NetworkExtension 및 SystemConfiguration, macOS의 IOKit 및 IOBluetooth를 설정합니다. 앱의 [Apple 권한](/ko/docs/sdk/prerequisites/#host-requirements)을 확인합니다.
+Apple 에디션은 iOS 13과 macOS 10.15를 지원합니다. 매니페스트는 두 플랫폼에 Network를, iOS에는 NetworkExtension과 SystemConfiguration도 추가합니다. SwiftPM에서 `Nib`과 Objective-C의 `NibObjC`를 함께 쓰면 동일한 업스트림 `ALLBlue` 0.2.9 제품으로 네이티브 바이너리 하나를 링크합니다. 앱의 [Apple 권한](/ko/docs/sdk/prerequisites/#host-requirements)을 확인합니다.
 
 ## TCP로 인쇄하기
 
@@ -28,9 +28,9 @@ import Nib
 func printOnce(host: String) async throws -> WriteReport {
     let endpoint = PrinterEndpointPreset.printerTcpEndpoint(host: host, port: 9100)
     let raw = try await ALLBlue.open(endpoint)
-    let channel: AllBlueNibChannel
+    let channel: AllBlueChannel
     do {
-        channel = try AllBlueNibChannel(adopting: raw, endpoint: endpoint)
+        channel = try AllBlueChannel.fromAllBlue(raw, endpoint: endpoint)
     } catch {
         raw.close()
         throw error
@@ -45,5 +45,7 @@ func printOnce(host: String) async throws -> WriteReport {
 ```
 
 진행 중인 쓰기를 멈추려면 태스크를 취소하고 결과 보고서를 확인합니다. `watchBytes()`, `watchPackets()`, `watchState()`는 비동기 스트림을 반환합니다. 수신 경로를 선택하기 전에 채널의 기능을 확인합니다.
+
+검색 전에 `ALLBlue.supportedTransports`를 확인합니다. `PrinterEndpointPreset`은 `printerBleProfile`, `printerSppEndpoint`, `printerMfiEndpoint`, `printerUsbPrintEndpoint`, `printerTcpEndpoint`를 제공합니다. 검색된 USB 기기와 확인한 옵션을 전달하거나, TCP에 네트워크 바인딩을 지정할 수 있습니다.
 
 [오프라인 예제](/ko/docs/sdk/quickstart/#offline-example) · [오류 처리](/ko/docs/sdk/errors/)

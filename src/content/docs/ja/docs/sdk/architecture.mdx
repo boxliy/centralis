@@ -5,14 +5,15 @@ sidebar:
   order: 4
 ---
 
-Nib 2.0 は Scheme C を採用しています。各層の役割は次のとおりです。
+Nib 2.0 は ALLBlue 0.2.9 を直接利用します。
 
 | 層 | 役割 |
 | --- | --- |
 | ALLBlue 0.2.9 | デバイスの検出、アクセスの確認と要求、エンドポイントのオープン、通信 I/O、フロー制御、Broadcast-Tee、Hotspot、LocalNetwork、切断を管理します。 |
-| Nib の ALLBlue ブリッジ（Rust では `nib-allblue`） | オープン済みの ALLBlue チャネルを引き継ぎ、機能、状態、書き込みの情報を Nib の型へ変換します。 |
-| Nib コア | `NibChannel`、`Pen`、書き込みレポート、受信経路、クエリの振り分け、オフラインチャネルを定義します。コアに ALLBlue への依存はありません。 |
-| 方言とエディション | 方言はコマンドを生成し、応答を解析します。エディションは方言とコアをまとめ、必要な場合はブリッジも提供します。 |
+| Nib コア | `NibChannel`、`Pen`、書き込みレポート、受信経路、クエリの振り分け、オフラインチャネルを提供します。オープン済みの ALLBlue チャネルと選択したエンドポイントを受け取り、機能、状態、書き込みの情報を Nib の型に変換します。 |
+| 方言とエディション | 方言はコマンドを生成し、応答を解析します。エディションは一般的な方言とコア API をまとめ、対応するターゲットでは ALLBlue 連携も提供します。 |
+
+一方向の印刷では、方言で生成したバイト列を ALLBlue で書き込みます。Nib の `send`、クエリ、方言セッションを使う場合は、オープン済みのチャネルをコアに渡します。オフラインのビルダーとテスト用チャネルは機器を開かずに使えます。
 
 ## 方言を選ぶ
 
@@ -24,4 +25,4 @@ ESC、TSPL、CPCL はコマンド体系です。Boxliy、Aryten、Gprinter、Lin
 
 `boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、[固定した Nib コミット](/ja/docs/sdk/#nib-source)を使用してください。ALLBlue 0.2.9 は公開パッケージレジストリと GitHub Releases から入手できます。
 
-[Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)を参照してください。
+[Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://github.com/boxliy/nib/blob/539eafbd50300a7d2caa17523ea5fd71e3d10b7e/sdk/rust/editions/nib-standard/src/lib.rs)を参照してください。

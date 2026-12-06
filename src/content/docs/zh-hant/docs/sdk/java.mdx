@@ -13,17 +13,31 @@ sidebar:
 | --- | --- | --- |
 | Java 8 桌面 | `com.boxliy.nib:nib:2.0.0` | `io.allblue:allblue-java:0.2.9` 和 `io.allblue:allblue-api:0.2.9` |
 | Android API 26+ | `com.boxliy.nib:nib-android:2.0.0`（AAR） | `io.allblue:allblue-android:0.2.9` |
-| 拆分 SDK | `com.boxliy.nib:nib-core:2.0.0` 和 `com.boxliy.nib:nib-allblue:2.0.0` | 橋接層以 Maven `provided` 範圍依賴 `allblue-api`。應用程式提供實際執行環境。 |
+| 拆分 SDK | `com.boxliy.nib:nib-core:2.0.0` 和所需的方言模組 | 核心相依於 `io.allblue:allblue-api:0.2.9`，應用程式另加適用於主機的執行環境。 |
 
 在[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)，桌面版執行 `just package-java`，Android 版執行 `just package-android`。上述 Nib 產物會安裝到本機 Maven 儲存庫（預設為 `~/.m2/repository`）。請在 Android 應用程式的 Gradle 相依設定中加入此儲存庫。ALLBlue 由 [ALLBlue Maven 儲存庫](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)取得。 ALLBlue Android AAR 包含 Java 類及 JNI 執行環境。Android 類路徑只保留一份 ALLBlue 執行環境。較新 JDK 可用 `--release 8` 編譯桌面應用程式。Android API 26 已提供 `Duration` 和 `CompletableFuture`。
+
+Android AAR 已包含 ALLBlue API 類別。發佈的 `nib-android` Gradle 和 Maven 中繼資料會排除獨立的 `io.allblue:allblue-api` JAR。使用拆分模組時，對所有會相依於核心的 Nib 相依項目（包括方言）套用此排除，並只保留 Android 執行環境。以下是 Gradle 範例。
+
+```groovy
+dependencies {
+    implementation('com.boxliy.nib:nib-core:2.0.0') {
+        exclude group: 'io.allblue', module: 'allblue-api'
+    }
+    implementation('com.boxliy.nib:nib-esc:2.0.0') {
+        exclude group: 'io.allblue', module: 'allblue-api'
+    }
+    implementation 'io.allblue:allblue-android:0.2.9'
+}
+```
 
 ## 在桌面透過 TCP 列印
 
 在背景執行緒呼叫並傳入所選位址。在 Android 上，先呼叫 `io.allblue.android.ALLBlueAndroid.initialize(context)`，再用 `ALLBlueAndroid.open(endpoint)` 替換桌面入口。
 
 ```java
-import com.boxliy.nib.allblue.AllBlueNibChannel;
-import com.boxliy.nib.allblue.PrinterEndpoints;
+import com.boxliy.nib.core.NibChannel;
+import com.boxliy.nib.core.PrinterEndpoints;
 import com.boxliy.nib.core.WriteOptions;
 import com.boxliy.nib.core.WriteOutcome;
 import com.boxliy.nib.core.WriteReport;
@@ -42,14 +56,14 @@ public final class PrintOnce {
         try {
             TcpEndpoint endpoint = PrinterEndpoints.printerTcpEndpoint(host, 9100).build();
             ALLBlueChannel raw = ALLBlue.open(endpoint);
-            AllBlueNibChannel adopted;
+            NibChannel adopted;
             try {
-                adopted = AllBlueNibChannel.adopt(raw, writer, control);
+                adopted = NibChannel.fromAllBlue(raw, endpoint, writer, control);
             } catch (RuntimeException error) {
                 raw.close();
                 throw error;
             }
-            try (AllBlueNibChannel channel = adopted) {
+            try (NibChannel channel = adopted) {
                 WriteReport report = EscAryten.of().raw("Hello").newLine()
                     .send(channel, WriteOptions.defaults()).get();
                 if (report.outcome() == WriteOutcome.DELIVERY_UNKNOWN) {
@@ -66,5 +80,7 @@ public final class PrintOnce {
 ```
 
 將寫入執行器與控制排程器分開。透過 `WriteOptions` 中的 `CancelToken` 取消原生寫入。僅取消 Java future 不會停止 JNI。位元組、封包與狀態監看返回可關閉的 `Subscription`。
+
+桌面端使用 `ALLBlue.supportedTransports()`，Android 初始化後使用 `ALLBlueAndroid.supportedTransports()`。核心的 `PrinterEndpoints` 提供 `printerBleProfile`、`printerSppEndpoint`、`printerMfiEndpoint`、`printerUsbPrintEndpoint` 和 `printerTcpEndpoint`。USB 輔助方法保留主機選擇，TCP 建構器可指定網路綁定。
 
 [離線範例](/zh-hant/docs/sdk/quickstart/#offline-example) · [錯誤處理](/zh-hant/docs/sdk/errors/)

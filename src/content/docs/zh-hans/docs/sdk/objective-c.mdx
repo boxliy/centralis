@@ -9,16 +9,18 @@ sidebar:
 
 `boxliy/nib` 及源码构建所需的 `boxliy/pxlab` 是面向拥有使用授权的 Qishu/Boxliy 客户和集成商的私有仓库。获取 Nib 2.0.0 时，可使用 Qishu/Boxliy 接入服务或[支持渠道](#wechat-contact)交付的预构建发行版，也可申请 GitHub 仓库访问权限，从[固定的 Nib 提交](/zh-hans/docs/sdk/#nib-source)构建。ALLBlue 0.2.9 可从公开软件包仓库和 GitHub Releases 获取。
 
-在装有 Xcode 的 macOS 上，从[固定的 Nib 工作目录](/zh-hans/docs/sdk/#nib-source)运行 `just package-objc`。构建会在 `sdk/objc/build/editions/nib-standard` 中生成 Nib 2.0.0 的 `Nib.xcframework`，并将已验证的 ALLBlue 0.2.9 `ALLBlue.xcframework` 放在同一目录。使用生成的 SwiftPM 或 CocoaPods 元数据配置链接和隐私资源。 根据[导入前的准备](/zh-hans/docs/sdk/prerequisites/)配置应用权限。
+在装有 Xcode 的 macOS 上，从[固定的 Nib 工作目录](/zh-hans/docs/sdk/#nib-source)运行 `just package-objc`。构建会在 `sdk/objc/build/editions/nib-standard` 中生成 Nib 2.0.0 的 `Nib.xcframework`，并将已验证的 ALLBlue 0.2.9 `ALLBlue.xcframework` 放在同一目录。根据[导入前的准备](/zh-hans/docs/sdk/prerequisites/)配置应用权限。
+
+手动安装时，按生成的 README 配置系统框架，将两个 XCFramework 并列链接，并包含一份 ALLBlue 隐私清单。使用 CocoaPods 时，生成的 podspec 会配置链接并打包隐私清单。SwiftPM 请选择生成的 `NibObjC` 产品。两个 Nib Apple 发行版都使用 `fewensa/allblue-swift` 精确 0.2.9 版本的同一个上游 `ALLBlue` 产品。
 
 ## 通过 TCP 打印
 
-在后台队列调用，并传入选定的打印机地址。成功接管后，桥接层拥有 C 通道。请使用串行回调队列，让回调和异步关闭在该队列上完成。
+在后台队列调用，并传入选定的地址。绑定成功后，`BNNibChannelFromALLBlue` 接管 C 通道。绑定失败时由调用方清理。回调按顺序在以指定回调队列为目标的串行队列上执行。
 
 ```objc
 #import <Foundation/Foundation.h>
 #import <ALLBlue/allblue.h>
-#import <Nib/Nib.h>
+@import NibObjC;
 
 void PrintOnce(const char *host,
                void (^done)(BNWriteReport * _Nullable, NSError * _Nullable)) {
@@ -32,7 +34,8 @@ void PrintOnce(const char *host,
 
     dispatch_queue_t queue = dispatch_queue_create("example.printer", DISPATCH_QUEUE_SERIAL);
     NSError *error = nil;
-    id<BNNibChannel> channel = [BNAllBlueChannel adoptChannel:raw callbackQueue:queue error:&error];
+    BNAllBlueEndpoint selected = { .transport = ALLBLUE_TRANSPORT_NET };
+    id<BNNibChannel> channel = BNNibChannelFromALLBlue(raw, &selected, queue, &error);
     if (!channel) {
         allblue_channel_close(raw);
         allblue_channel_free(raw);
@@ -51,6 +54,6 @@ void PrintOnce(const char *host,
 }
 ```
 
-对于仅发送的 USB 或自定义通道，请向接管方法的重载提供已验证的 `BNChannelFeatures`。`BNNibChannel` 提供字节和状态监听，以及可选的数据包或主动读取通道。通过 `BNWriteOptions` 设置截止时间或显式取消信号。
+发现前检查 `allblue_supported_transports()`。 BLE、SPP 和 TCP 分别使用 `BNAllBluePrinterBLEOptions`、`BNAllBluePrinterSPPOptions` 和 `BNAllBluePrinterTCPEndpoint`。USB 将发现并选定的参数传给 `BNAllBluePrinterUSBOptions`，它会设置 ALLBlue 0.2.9 的 `allblue_usb_open_opts_t` 中的 `struct_size`，保留设备标识、接口、后端和 IN/OUT 值。在打开操作完成前保留借用的字符串和 TCP 绑定。绑定已打开的句柄时，将相同的 USB 参数传给 `BNAllBlueEndpoint.usb`。使用 `BNWriteOptions` 设置期限或取消。
 
 [离线示例](/zh-hans/docs/sdk/quickstart/#offline-example) · [错误处理](/zh-hans/docs/sdk/errors/)

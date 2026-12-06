@@ -9,13 +9,13 @@ sidebar:
 
 `boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.9 可從公開套件登錄站和 GitHub Releases 取得。
 
-在 macOS 上，從[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)執行 `just package-swift`。將其中的 `sdk/swift/build/editions/nib-standard` 加入為本機 SwiftPM 套件，並將 `Nib` 產品加入目標。Apple 發行版也提供 `NibCore` 和 `NibALLBlue`。獨立的 Linux 版只提供離線 Nib 產品。Apple 應用程式如需匯入 `ALLBlue`，宣告以下依賴，並在目標中添加 `allblue-swift` 包的 `ALLBlue` 產品。
+在 macOS 上，從[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)執行 `just package-swift`。將 `sdk/swift/build/editions/nib-standard` 加入為本機 SwiftPM 套件，將 `Nib` 產品加入目標。Apple 版 `NibCore` 直接相依於上游的 `ALLBlue` 產品。Linux 版支援離線使用。Apple 應用程式若需匯入 `ALLBlue`，請宣告相同的精確版本，並將 `allblue-swift` 的 `ALLBlue` 產品加入目標。
 
 ```swift
 .package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.9")
 ```
 
-Apple 發行版支持 iOS 13 和 macOS 10.15，只連結一份 ALLBlue 靜態二進位文件。套件資訊清單設定 Objective-C、Foundation、CoreFoundation、CoreBluetooth、ExternalAccessory 和 Security，並在 iOS 上加入 NetworkExtension 和 SystemConfiguration，在 macOS 上加入 IOKit 和 IOBluetooth。查看應用程式的 [Apple 權限](/zh-hant/docs/sdk/prerequisites/#host-requirements)。
+Apple 發行版支援 iOS 13 和 macOS 10.15。套件資訊清單在兩個平台上加入 Network，在 iOS 上還加入 NetworkExtension 和 SystemConfiguration。透過 SwiftPM 同時使用 `Nib` 和 Objective-C 的 `NibObjC` 時，兩者共用同一個上游 `ALLBlue` 0.2.9 產品，只連結一份原生二進位檔。請查看 [Apple 權限](/zh-hant/docs/sdk/prerequisites/#host-requirements)。
 
 ## 透過 TCP 列印
 
@@ -28,9 +28,9 @@ import Nib
 func printOnce(host: String) async throws -> WriteReport {
     let endpoint = PrinterEndpointPreset.printerTcpEndpoint(host: host, port: 9100)
     let raw = try await ALLBlue.open(endpoint)
-    let channel: AllBlueNibChannel
+    let channel: AllBlueChannel
     do {
-        channel = try AllBlueNibChannel(adopting: raw, endpoint: endpoint)
+        channel = try AllBlueChannel.fromAllBlue(raw, endpoint: endpoint)
     } catch {
         raw.close()
         throw error
@@ -45,5 +45,7 @@ func printOnce(host: String) async throws -> WriteReport {
 ```
 
 透過任務取消通知正在進行的寫入，然後檢查報告。`watchBytes()`、`watchPackets()` 和 `watchState()` 返回異步流。選擇接收通道前，檢查通道能力。
+
+探索前檢查 `ALLBlue.supportedTransports`。`PrinterEndpointPreset` 提供 `printerBleProfile`、`printerSppEndpoint`、`printerMfiEndpoint`、`printerUsbPrintEndpoint` 和 `printerTcpEndpoint`。USB 傳入已探索的裝置和確認過的參數，TCP 可指定網路綁定。
 
 [離線範例](/zh-hant/docs/sdk/quickstart/#offline-example) · [錯誤處理](/zh-hant/docs/sdk/errors/)

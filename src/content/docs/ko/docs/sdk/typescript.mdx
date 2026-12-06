@@ -1,6 +1,6 @@
 ---
 title: TypeScript SDK
-description: Web, 미니프로그램, Node, 브리지 런타임을 위한 NIB 프린터 SDK 연동 설명입니다.
+description: Web, 미니프로그램, Node를 위한 NIB 프린터 SDK 연동 설명입니다.
 sidebar:
   order: 3
 ---
@@ -18,20 +18,23 @@ sidebar:
 | Node TCP 및 UDP | `@allbluex/net` |
 | WeChat, UniApp 또는 Taro | `@allbluex/miniapp` |
 
+`@allbluex/net`을 포함해 검색 전에 호스트의 `ALLBlue.supportedTransports()`를 확인합니다. 코어는 `printerBleProfile`(기본 분할 쓰기, 선택적 IVT와 사용자 지정 프로필), `printerSppEndpoint`(MFi 옵션 포함), `printerUsbPrintEndpoint`, `printerTcpEndpoint`(선택적 네트워크 바인딩)를 내보냅니다. `windows`를 `true`로 설정하면 USB 프리셋은 프린터 클래스 인터페이스가 확인되고 백엔드를 명시적으로 지정하지 않은 경우에만 USB Print를 선택합니다.
+
 ## Node에서 TCP로 인쇄하기
 
 앱에서 선택한 프린터 주소를 전달하고 필요하면 포트 9100을 변경하세요. `EscBoxliy.text()`는 텍스트를 바이트로 인코딩합니다. ASCII 밖의 문자는 프린터 코드 페이지를 확인합니다.
 
 ```ts
 import { ALLBlue } from '@allbluex/node';
-import { adaptAllBlueChannel, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
+import { fromAllBlue, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
 import type { NibChannel, WriteReport } from '@boxliy/nib';
 
 export async function printOnce(host: string): Promise<WriteReport> {
-  const raw = await ALLBlue.open(printerTcpEndpoint(host, 9100));
+  const endpoint = printerTcpEndpoint(host, 9100);
+  const raw = await ALLBlue.open(endpoint);
   let channel: NibChannel | undefined;
   try {
-    channel = adaptAllBlueChannel(raw);
+    channel = fromAllBlue(raw, endpoint);
     const report = await EscBoxliy.create().text('Hello').newLine().send(channel);
     if (report.outcome === 'deliveryUnknown') {
       console.error('Delivery unknown. Check the printer before sending another job.');
@@ -61,6 +64,6 @@ export function printerHost(api: MiniAppApi) {
 }
 ```
 
-MiniApp BLE는 바이트 구독과 직접 읽기를 지원합니다. 비동기 반복을 지원하지 않는 호스트에서는 `getReader()`, `cancel()`, `releaseLock()`을 사용합니다. 송신 전용 USB를 넘겨받을 때 `{ packets: false, pullRead: false }`를 지정합니다. 쓰기 옵션은 `timeoutMs`와 `AbortSignal`을 지원합니다.
+브라우저와 미니프로그램에서는 `@nib/core`와 해당 환경에 맞는 방언 진입점을 사용합니다. MiniApp에서는 엔드포인트와 `{ host: "miniapp" }`를 `fromAllBlue`에 전달합니다. BLE는 바이트 구독과 직접 읽기를 지원합니다. 패킷 지원 여부는 별도로 확인합니다. 비동기 반복을 지원하지 않는 호스트에서는 `getReader()`, `cancel()`, `releaseLock()`을 사용합니다. 출력 전용 여부를 판단할 수 있도록 선택한 USB 엔드포인트를 전달합니다. 쓰기 옵션은 `timeoutMs`와 `AbortSignal`을 받습니다.
 
 [오프라인 예제](/ko/docs/sdk/quickstart/#offline-example) · [오류 처리](/ko/docs/sdk/errors/)
