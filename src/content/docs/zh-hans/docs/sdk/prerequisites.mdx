@@ -5,56 +5,21 @@ sidebar:
   order: 3
 ---
 
-接入前确认的目标是把“这台机器到底怎么打印”说清楚。NIB SDK 负责构建指令、写入 connected device、在需要时读取回包；它不会自动判断机器属于哪个 Family、支持哪种指令，或当前 BLE 应该写哪个 characteristic。
+确认打印机固件的指令族、方言、纸张尺寸、分辨率和状态能力。选择传输方式，收集设备 ID 或地址，以及所需的特征值、接口、端口或串口参数。
 
-信息越早确认，快速开始越容易一次跑通。
+`boxliy/nib` 及源码构建所需的 `boxliy/pxlab` 是面向拥有使用授权的 Qishu/Boxliy 客户和集成商的私有仓库。获取 Nib 2.0.0 时，可使用 Qishu/Boxliy 接入服务或[支持渠道](#wechat-contact)交付的预构建发行版，也可申请 GitHub 仓库访问权限，从[固定的 Nib 提交](/zh-hans/docs/sdk/#nib-source)构建。ALLBlue 0.2.8 可从公开软件包仓库和 GitHub Releases 获取。
 
-## 设备信息
+<span id="host-requirements"></span>
 
-| 项目 | 要确认什么 |
+## 宿主要求
+
+| 宿主 | 要求 |
 | --- | --- |
-| 设备型号 | 型号、硬件版本、是否定制固件，以及它属于 Boxliy、Aryten 还是 Lin8inch。 |
-| 指令支持 | 机器支持 ESC、TSPL、CPCL 中的哪一种或哪几种。不要用 SDK 包名反推机器能力。 |
-| 纸张规格 | 小票纸宽、标签尺寸、间隙、黑标、连续纸、是否需要切刀或剥离。 |
-| 编码要求 | 文本是否需要 GBK、UTF-8 或其他 codepage；中文打印尤其要确认。 |
-| 图片/栅格 | 是否要打印图片、Logo、签名或栅格内容；图片处理基于 NIB 的 image/raster 基础能力。 |
-| 状态能力 | 是否需要读取缺纸、开盖、电量、固件版本、序列号等，以及机器是否真的支持这些查询。 |
-| 打印参数 | 速度、浓度、方向、份数、标签起点等业务默认值。 |
+| Dart 和 Flutter | Dart `>=3.9.0 <4.0.0`。需要 Flutter 原生访问时安装 ALLBlue Flutter 插件，并在应用中声明平台权限。 |
+| Android | Nib AAR 最低为 API 26，兼容 Java 8 源代码。按传输方式声明蓝牙、USB 或网络权限。系统和目标 SDK 都达到 Android 17（API 37）时，需要声明 `android.permission.ACCESS_LOCAL_NETWORK`，并从前台 Activity 请求权限。附近 Wi-Fi 和热点操作有独立的权限要求，适用时包括 `NEARBY_WIFI_DEVICES`。 |
+| Java 桌面 | 使用 Java 8 或更高版本及对应的 ALLBlue 桌面运行时。 |
+| Apple | 最低 iOS 13 和 macOS 10.15。设置 `NSLocalNetworkUsageDescription`。浏览或发布 Bonjour 服务时，在 `NSBonjourServices` 列出实际服务类型，例如 `_pdl-datastream._tcp` 和 `_printer._tcp`。iOS 原始组播或广播可能需要签名包含组播授权。按用途检查蓝牙使用说明、沙盒网络权限和热点授权。 |
+| 浏览器 | 使用支持 Web Bluetooth、WebUSB 或 Web Serial 的浏览器，并从用户操作打开设备选择器。 |
+| 小程序 | 注入实际的微信、UniApp 或 Taro 宿主。检查所需 BLE 接口，并分别核对 TCP 和 UDP 套接字工厂。按需检查 DNS-SD 或 Wi-Fi 接口。 |
 
-具体选择哪一种指令，要以实际机器支持为准。某些机器只支持特定指令集，机器支持列表请联系开发人员、硬件负责人或客服确认。
-
-## 连接信息
-
-| 连接 | 需要确认 |
-| --- | --- |
-| BLE | service UUID、写入 characteristic、读取/通知 characteristic、MTU 或最大写入长度、是否 write with response、是否有 credit/通知节奏。 |
-| 经典蓝牙 | 配对方式、系统权限、socket 行为、写入阻塞和断线恢复。 |
-| USB / WebUSB | 浏览器或平台授权、vendor/product 过滤、接口、端点、是否需要用户手动选择设备。 |
-| 网络 | host、port、连接超时、写入超时、重连和重试策略。 |
-| 小程序/跨端桥接 | 平台 API 名称、权限弹窗时机、设备 ID 生命周期、后台/前台切换后的连接状态。 |
-
-连接层最终要产出的是 connected device，而不是打印模板能直接调用的平台原始对象。
-
-## 应用需求
-
-| 项目 | 要确认什么 |
-| --- | --- |
-| 目标平台 | TypeScript、Dart、Java、Objective-C、Swift 中实际交付哪一种。 |
-| 打印内容 | 小票、标签、条码、二维码、图片、批量任务，还是只打印简单文本。 |
-| 会话策略 | 打印前临时连接，还是保持连接；失败后是否自动重试。 |
-| 状态读取 | 是否必须在打印前/后读取状态；没有回包时业务如何处理。 |
-| 日志要求 | 是否记录连接、字节长度、分片进度、状态回包和错误原因。 |
-| 离线能力 | 是否缓存打印任务，以及恢复连接后如何补打。 |
-
-这些信息决定 SDK 接入时应该优先看语言页面、连接页面，还是流控和状态读取页面。
-
-## 常见症状
-
-| 缺少或错误的事实 | 常见症状 | 下一步 |
-| --- | --- | --- |
-| 选错指令族 | 设备有写入但不打印，或打印出原始命令文本。 | 回到设备资料，确认机器支持 ESC、TSPL 还是 CPCL。 |
-| 纸张规格不对 | 标签偏移、只打一半、连续吐纸、黑标/间隙定位失败。 | 确认纸宽、标签高度、gap/black mark/continuous 设置。 |
-| BLE characteristic 错误 | 连接成功但写入失败，或写入成功没有任何反应。 | 核对 service、write、read/notify characteristic，并确认是否允许自动选择不同 characteristic。 |
-| 分片过大 | 小数据能打，大模板或图片失败。 | 根据 MTU 或平台最大写入长度设置 chunk size。 |
-| 编码不匹配 | 英文正常，中文乱码或缺字。 | 确认机器 codepage，并选择对应构建器/编码设置。 |
-| 状态能力不支持 | 查询超时，或回包无法被解析。 | 确认机器和当前指令族是否支持该状态查询。 |
+Apple 权限与链接配置见 [ALLBlue 0.2.8 平台要求](https://github.com/fewensa/allblue/blob/v0.2.8/docs/APPLE_PLATFORM_REQUIREMENTS.md)。只验证软件流程时可使用[离线示例](/zh-hans/docs/sdk/quickstart/#offline-example)。

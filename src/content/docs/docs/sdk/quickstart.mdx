@@ -5,61 +5,65 @@ sidebar:
   order: 2
 ---
 
-The quickstart does one thing: generate a minimal print script and write it to an already connected device object. First get the printer to print one line of text, then add images, QR codes, label templates, or status reads.
+Select a printer with ALLBlue discovery or supply a known endpoint. Check access, open the endpoint, adopt its channel, and send a short job built for the printer's dialect. Keep the full write report and close the channel. If delivery is unknown, check the printer before sending another job.
 
-## Minimal flow
+<span id="rust-example"></span>
 
-1. Confirm the printer Family and command family, for example Boxliy + TSPL.
-2. Install the corresponding delivery package in the target language.
-3. Obtain a connected device from the platform connection layer.
-4. Generate a script/bytes with the command builder.
-5. Write the bytes to the device through the write pipeline.
+## Rust TCP example
 
-## What is a connected device?
+`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.8 is available from public package registries and GitHub Releases.
 
-The `device` in examples is not a device automatically scanned by the SDK, and it is not a raw Bluetooth object from a specific platform. It should be a connected device that has already been adapted by the connection layer:
+Enable `net` on the Git-pinned Nib edition and on ALLBlue 0.2.8. Pass the selected TCP printer's address to `print_once` and use the port configured on the printer. This example uses ESC.
 
-```text
-platform scan/authorization/connection -> transport adapter -> connected device -> writeTo(...)
+```toml
+[dependencies]
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
+allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
 ```
 
-WeChat, UniApp, Taro, WebUSB, Android Bluetooth, and iOS BLE can all use their own connection methods. Before entering print templates, it is best to normalize them into the same connected device contract.
+```rust
+use allblue::ALLBlue;
+use nib_standard::bridge::{AllBlueNibChannel, printer_tcp_endpoint};
+use nib_standard::{EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport};
 
-## TypeScript TSPL example
-
-The following example is for Boxliy printers that support TSPL. Replace it with the corresponding Family and command-family builder for other printers.
-
-```ts
-import { TsplBoxliy, writeTo } from '@boxliy/nib'
-
-const bytes = new TsplBoxliy()
-  .size(60, 40)
-  .gap(2)
-  .cls()
-  .text({ x: 20, y: 20, content: 'NIB SDK' })
-  .print(1)
-  .bytes()
-
-await writeTo(device, bytes)
+fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
+    let endpoint = printer_tcp_endpoint(host, 9100, None);
+    let raw = ALLBlue::open(endpoint)?;
+    let channel = AllBlueNibChannel::new(raw)?;
+    let mut job = EscBoxliy::new();
+    job.text("Hello").new_line();
+    let report = job.send(&channel, &WriteOptions::default());
+    if report.outcome == WriteOutcome::DeliveryUnknown {
+        eprintln!("Delivery unknown. Check the printer before sending another job.");
+    }
+    if let Err(error) = channel.close() {
+        eprintln!("Close failed: {error}");
+    }
+    Ok(report)
+}
 ```
 
-If you are not sure which TypeScript device package to use yet, you can first write the flow as pseudocode:
+<span id="offline-example"></span>
 
-```ts
-const device = await connectPrinterFromYourPlatform()
-const bytes = buildReceiptOrLabel()
-await writeTo(device, bytes)
+## Offline NullChannel example
+
+Keep the pinned `nib-standard` dependency, omit its `features` entry and remove the direct `allblue` dependency to run this example with transport features disabled. `NullChannel` confirms bytes at the driver-accepted level, emits no receive data and closes deterministically. Use `MockChannel` to exercise failures and replies.
+
+```rust
+use nib_standard::{NibChannel, NullChannel, Pen, WriteOptions, WriteOutcome};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let channel = NullChannel::default();
+    let mut pen = Pen::new();
+    pen.bytes([0x1b, 0x40]);
+    let report = pen.send(&channel, &WriteOptions::default());
+    assert_eq!(report.outcome, WriteOutcome::Success);
+    assert_eq!(report.confirmed_bytes, 2);
+    channel.close()?;
+    Ok(())
+}
 ```
 
-The important point is the boundary: `connectPrinterFromYourPlatform()` handles permissions, scanning, connection, and characteristics. `buildReceiptOrLabel()` only generates print bytes.
+## Other languages
 
-## First integration recommendations
-
-| Step | Recommendation |
-| --- | --- |
-| Start with text printing | It is easier to isolate connection issues than with images, barcodes, or label templates. |
-| Start with one fixed printer | Do not mix multiple models and multiple command sets at the beginning. |
-| Record write byte length | This helps determine whether script building failed or the transport write failed. |
-| Keep device logs | Connection, chunking, timeouts, and status responses should all be traceable. |
-
-If minimal text printing is not working yet, do not add images, QR codes, or complex label templates.
+Use the [Dart](/docs/sdk/dart/), [TypeScript](/docs/sdk/typescript/), [Java and Android](/docs/sdk/java/), [Swift](/docs/sdk/swift/) or [Objective-C](/docs/sdk/objective-c/) example. See [Error handling](/docs/sdk/errors/) for what to do with the report.

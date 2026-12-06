@@ -5,134 +5,62 @@ sidebar:
   order: 3
 ---
 
-import SdkApiReference from '../../../../components/docs/SdkApiReference.astro';
+## Packages and hosts
 
+`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.8 is available from public package registries and GitHub Releases.
 
-The TypeScript SDK is suitable for Web, mini-programs, UniApp, Taro, Node tools, and native bridge runtimes. When starting, keep one rule in mind: template code only generates print commands, and platform code only writes bytes into the printer.
+Run `just package-ts` from the [pinned Nib checkout](/docs/sdk/#nib-source). In your app, use `pnpm add /path/to/nib/sdk/ts/boxliy-nib-2.0.0.tgz @allbluex/node@0.2.8` for the Node example. The local tarball provides `@boxliy/nib` and declares `@allbluex/core@0.2.8`. Select the 0.2.8 host package for your runtime. Use `"lib": ["ES2020", "DOM", "ESNext.Disposable"]` in `tsconfig.json`.
 
-## Package selection
-
-| Package | Purpose |
+| Host | ALLBlue package |
 | --- | --- |
-| `@boxliy/nib` | Standard aggregate package that exports core, Boxliy/Aryten/Lin8inch dialects, and image capabilities. |
-| `@nib/core` | `ConnectedDevice`, `writeTo()`, `WriteOptions`, receive sources, and query dispatch. |
-| `@nib/esc-boxliy`, `@nib/tspl-boxliy`, `@nib/cpcl-boxliy` | Boxliy ESC, TSPL, and CPCL command builders and response parsers. |
-| `@nib/esc`, `@nib/tspl`, `@nib/cpcl` | Aryten-compatible dialects. |
-| `@nib/esc-lin8inch`, `@nib/tspl-lin8inch` | Lin8inch dialects. |
-| `@nib/bluetooth-ble-core` | BLE characteristic selection, UUID matching, and credit flow control. |
-| `@nib/wechat-bluetooth-ble`, `@nib/uniapp-bluetooth-ble`, `@nib/taro-bluetooth-ble` | BLE adapters for WeChat, UniApp, and Taro. |
-| `@nib/webusb` | Browser WebUSB connection. |
+| Browser BLE, WebUSB, Web Serial | `@allbluex/web` |
+| Node native transports | `@allbluex/node` |
+| Node TCP and UDP | `@allbluex/net` |
+| WeChat, UniApp or Taro | `@allbluex/miniapp` |
 
-If you are not sure where to start, business projects usually start with `@boxliy/nib`. Depend on lower-level modules directly only when you need package splitting or capability trimming.
+## Print over TCP in Node
 
-## ConnectedDevice contract
-
-All platform adapters eventually provide core's `ConnectedDevice`:
+Pass the address selected in the app and adjust port 9100 if needed. `EscBoxliy.text()` encodes text to bytes. Confirm the printer code page for characters outside ASCII.
 
 ```ts
-interface ConnectedDevice {
-  origin(): any
-  deviceName(): string
-  connectionState(): ConnectionState
-  disconnect(): Promise<void>
-  canRead(): boolean
-  write(data: Uint8Array): Promise<void>
-  read(options?: ReadOptions): Promise<Uint8Array>
-  notify(callback: (value: Uint8Array) => Promise<void>): void
-  flush(): void
+import { ALLBlue } from '@allbluex/node';
+import { adaptAllBlueChannel, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
+import type { NibChannel, WriteReport } from '@boxliy/nib';
+
+export async function printOnce(host: string): Promise<WriteReport> {
+  const raw = await ALLBlue.open(printerTcpEndpoint(host, 9100));
+  let channel: NibChannel | undefined;
+  try {
+    channel = adaptAllBlueChannel(raw);
+    const report = await EscBoxliy.create().text('Hello').newLine().send(channel);
+    if (report.outcome === 'deliveryUnknown') {
+      console.error('Delivery unknown. Check the printer before sending another job.');
+    }
+    return report;
+  } finally {
+    try {
+      await (channel ?? raw).close();
+    } catch (closeError) {
+      console.error('Printer channel cleanup failed:', closeError);
+    }
+  }
 }
 ```
 
-WeChat, mini-program frameworks, WebUSB, and native App APIs can all be completely different. Once they are wrapped as this interface, the same print templates can be reused.
+The function returns the write report even if cleanup fails. Handle the logged close error separately from the write outcome.
 
-## First print
+## MiniApp hosts
 
-Start with a TSPL label example because it clearly expresses paper size, clearing the canvas, placing text, and print count:
-
-```ts
-import { TsplAryten } from '@boxliy/nib'
-
-await TsplAryten.create()
-  .size(40, 30)
-  .cls()
-  .text({ x: 20, y: 20, content: 'NIB SDK' })
-  .print()
-  .writeTo(device)
-```
-
-`writeTo(device)` writes the bytes in the builder to the device, then clears the current builder. You can also get the bytes first and write manually:
+Pass the real `wx`, mini-program `uni`, or imported `Taro` object from `@tarojs/taro` to the factory. If selecting individual methods, bind them to their original receiver. BLE needs adapter, discovery, connect, characteristic, notification and write methods. TCP and UDP require their respective socket factories. mDNS and hotspot support depend on the DNS-SD and Wi-Fi methods and host permissions.
 
 ```ts
-import { WriteOptions, writeTo } from '@boxliy/nib'
+import { createMiniAppALLBlue, type MiniAppApi } from '@allbluex/miniapp';
 
-const data = TsplAryten.create()
-  .size(40, 30)
-  .cls()
-  .text({ x: 20, y: 20, content: 'NIB SDK' })
-  .print()
-  .bytes()
-
-await writeTo(device, data, new WriteOptions(true, 512))
+export function printerHost(api: MiniAppApi) {
+  return createMiniAppALLBlue({ api });
+}
 ```
 
-`writeTo()` enables chunked writing by default, with a default chunk size of `512` bytes. Consider disabling chunking only when the device or platform API already handles it.
+BLE in MiniApp exposes byte watching and pull reads. Use a stream reader with `getReader()`, `cancel()` and `releaseLock()` on hosts without async iteration. For a known send-only USB endpoint, adopt with `{ packets: false, pullRead: false }`. Write options accept `timeoutMs` and an `AbortSignal`.
 
-## ESC text notes
-
-Do not mix examples from different languages or dialects. The current TypeScript `EscBoxliy` is suitable for ESC commands, queries, images, and related capabilities, but it does not use the Java/Swift-style `text('...')` example shape. For normal text content, use the TSPL/CPCL `text(...)` API, or generate raw bytes through the methods supported by the specific ESC dialect.
-
-```ts
-import { EscBoxliy } from '@boxliy/nib'
-
-const script = EscBoxliy.create()
-  .reset()
-  .feed(2)
-  .bytes()
-
-await writeTo(device, script)
-```
-
-## BLE credit flow control
-
-`@nib/bluetooth-ble-core` provides two credit strategies:
-
-| API | Purpose |
-| --- | --- |
-| `BleLaneCreditFlowControlStrategy` | Default lane-credit strategy that writes chunks according to credits and MTU. |
-| `BleSignalCreditFlowControlStrategy` | signal-credit strategy for devices with different credit notification semantics. |
-| `BleCreditOptions` | Configures service UUID, write/read/credit characteristics, initial credit, MTU, and fallback. |
-| `selectBleCreditCharacteristicPair()` | Finds write, read, and credit characteristics from a service list by UUID. |
-
-Default UUIDs are:
-
-| Item | Default |
-| --- | --- |
-| service | `FF00` |
-| write characteristic | `FF02` |
-| read characteristic | `FF01` |
-| credit characteristic | `FF03` |
-
-The default lane-credit initial credit is `1`, the initial MTU is `20`, and payload overhead is `3`. signal-credit defaults to initial credit `0` and payload overhead `0`. If `fallbackMode: 'bypass-write'` is enabled, credit timeout can fall back to normal writes. The default behavior is to fail.
-
-## Receiving, querying, and parsing
-
-Common core receive and query types include `ReceiveSource`, `PollingReceiveSource`, `CallbackReceiveSource`, `NotifyReceiveSource`, `receiveSourceOf()`, `QueryDispatcher`, and `PendingQuery`.
-
-Boxliy dialects provide response parsers:
-
-| Dialect | Parser |
-| --- | --- |
-| ESC | `EscResponseParser` |
-| TSPL | `TsplResponseParser` |
-| CPCL | `CpclResponseParser` |
-
-When querying status, first generate and write the query command with a dialect builder, then pass device responses to the corresponding parser. Keep parsing logic in the print session layer, not scattered across UI components.
-
-<SdkApiReference sdk="typescript" locale="root" />
-
-## Practical recommendations
-
-- Confirm whether the printer supports ESC, TSPL, or CPCL before choosing a builder.
-- Keep platform Bluetooth, USB, and bridge APIs in the adapter layer. The template layer only generates bytes.
-- Keep byte snapshot tests for every template so UI changes do not break commands.
-- BLE devices must be validated on real hardware for MTU, chunk size, credit notifications, and reconnect behavior.
+[Offline example](/docs/sdk/quickstart/#offline-example) · [Error handling](/docs/sdk/errors/)
