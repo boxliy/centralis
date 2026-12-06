@@ -11,14 +11,14 @@ ALLBlue で検出したプリンターを選ぶか、既知のエンドポイン
 
 ## Rust TCP の例
 
-`boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、[固定した Nib コミット](/ja/docs/sdk/#nib-source)を使用してください。ALLBlue 0.2.8 は公開パッケージレジストリと GitHub Releases から入手できます。
+`boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、[固定した Nib コミット](/ja/docs/sdk/#nib-source)を使用してください。ALLBlue 0.2.9 は公開パッケージレジストリと GitHub Releases から入手できます。
 
-Git リビジョンを固定した Nib エディションと ALLBlue 0.2.8 で `net` 機能を有効にします。選んだ TCP プリンターのアドレスを `print_once` に渡し、実機の設定に合うポートを使います。例は ESC を使います。
+Git リビジョンを固定した Nib エディションと ALLBlue 0.2.9 で `net` 機能を有効にします。選んだ TCP プリンターのアドレスを `print_once` に渡し、実機の設定に合うポートを使います。例は ESC を使います。
 
 ```toml
 [dependencies]
-nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
-allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "9b1583c7aec8f64015046e4f1a25113bbe3fdd13", features = ["net"] }
+allblue = { version = "=0.2.9", default-features = false, features = ["net"] }
 ```
 
 ```rust

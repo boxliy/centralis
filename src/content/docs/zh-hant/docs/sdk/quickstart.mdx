@@ -11,14 +11,14 @@ sidebar:
 
 ## Rust TCP 範例
 
-`boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.8 可從公開套件登錄站和 GitHub Releases 取得。
+`boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.9 可從公開套件登錄站和 GitHub Releases 取得。
 
-為固定 Git 版本的 Nib 發行版和 ALLBlue 0.2.8 啟用 `net` 功能。將所選 TCP 印表機的位址傳給 `print_once`，連接埠應與印表機設定一致。範例使用 ESC。
+為固定 Git 版本的 Nib 發行版和 ALLBlue 0.2.9 啟用 `net` 功能。將所選 TCP 印表機的位址傳給 `print_once`，連接埠應與印表機設定一致。範例使用 ESC。
 
 ```toml
 [dependencies]
-nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
-allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "9b1583c7aec8f64015046e4f1a25113bbe3fdd13", features = ["net"] }
+allblue = { version = "=0.2.9", default-features = false, features = ["net"] }
 ```
 
 ```rust

@@ -1,6 +1,6 @@
 ---
 title: SDK 架构
-description: Nib 2.0 与 ALLBlue 0.2.8 打印机 SDK 集成。
+description: Nib 2.0 与 ALLBlue 0.2.9 打印机 SDK 集成。
 sidebar:
   order: 4
 ---
@@ -9,7 +9,7 @@ Nib 2.0 采用方案 C。各层的职责如下。
 
 | 层 | 职责 |
 | --- | --- |
-| ALLBlue 0.2.8 | 发现设备、检查或请求访问权限、打开端点，并管理传输 I/O、流控、Broadcast-Tee、Hotspot、LocalNetwork 和断开连接。 |
+| ALLBlue 0.2.9 | 发现设备、检查或请求访问权限、打开端点，并管理传输 I/O、流控、Broadcast-Tee、Hotspot、LocalNetwork 和断开连接。 |
 | Nib ALLBlue 桥接层（Rust 中为 `nib-allblue`） | 接管一条已打开的 ALLBlue 通道，将其能力、状态和写入证据映射到 Nib 类型。 |
 | Nib 核心 | 定义 `NibChannel`、`Pen`、写入报告、接收通道、查询分发和离线通道。核心不依赖 ALLBlue。 |
 | 方言和发行版 | 方言构建打印指令并解析回包。发行版打包常用方言、核心类型及按需启用的桥接层。 |
@@ -22,6 +22,6 @@ ESC、TSPL 和 CPCL 是指令族。Boxliy、Aryten、Gprinter 和 Lin8inch 提�
 
 `NibChannel` 写入字节并返回报告，同时提供字节和状态监听、可选的数据包和主动读取通道，以及关闭操作。连接状态可从已连接经过关闭中到达已关闭。首次断开的终止原因保留不变。构建器可以在连接前生成字节。
 
-`boxliy/nib` 及源码构建所需的 `boxliy/pxlab` 是面向拥有使用授权的 Qishu/Boxliy 客户和集成商的私有仓库。获取 Nib 2.0.0 时，可使用 Qishu/Boxliy 接入服务或[支持渠道](#wechat-contact)交付的预构建发行版，也可申请 GitHub 仓库访问权限，从[固定的 Nib 提交](/zh-hans/docs/sdk/#nib-source)构建。ALLBlue 0.2.8 可从公开软件包仓库和 GitHub Releases 获取。
+`boxliy/nib` 及源码构建所需的 `boxliy/pxlab` 是面向拥有使用授权的 Qishu/Boxliy 客户和集成商的私有仓库。获取 Nib 2.0.0 时，可使用 Qishu/Boxliy 接入服务或[支持渠道](#wechat-contact)交付的预构建发行版，也可申请 GitHub 仓库访问权限，从[固定的 Nib 提交](/zh-hans/docs/sdk/#nib-source)构建。ALLBlue 0.2.9 可从公开软件包仓库和 GitHub Releases 获取。
 
-参阅 [Rust 示例](/zh-hans/docs/sdk/quickstart/#rust-example)或 [Rust 发行版 API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)。
+参阅 [Rust 示例](/zh-hans/docs/sdk/quickstart/#rust-example)或 [Rust 发行版 API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)。

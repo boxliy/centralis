@@ -11,14 +11,14 @@ Select a printer with ALLBlue discovery or supply a known endpoint. Check access
 
 ## Rust TCP example
 
-`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.8 is available from public package registries and GitHub Releases.
+`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
-Enable `net` on the Git-pinned Nib edition and on ALLBlue 0.2.8. Pass the selected TCP printer's address to `print_once` and use the port configured on the printer. This example uses ESC.
+Enable `net` on the Git-pinned Nib edition and on ALLBlue 0.2.9. Pass the selected TCP printer's address to `print_once` and use the port configured on the printer. This example uses ESC.
 
 ```toml
 [dependencies]
-nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "58f8930b6f5d41b494e450a904e7e6d24a5ffe14", features = ["net"] }
-allblue = { version = "=0.2.8", default-features = false, features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "9b1583c7aec8f64015046e4f1a25113bbe3fdd13", features = ["net"] }
+allblue = { version = "=0.2.9", default-features = false, features = ["net"] }
 ```
 
 ```rust
