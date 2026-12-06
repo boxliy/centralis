@@ -5,14 +5,15 @@ sidebar:
   order: 4
 ---
 
-Nib 2.0 uses Scheme C. Each layer has a separate job.
+Nib 2.0 integrates directly with ALLBlue 0.2.9.
 
 | Layer | Responsibility |
 | --- | --- |
 | ALLBlue 0.2.9 | Discovers devices, checks or requests access, opens endpoints, and owns transport I/O, flow control, Broadcast-Tee, Hotspot, LocalNetwork and disconnects. |
-| Nib ALLBlue bridge (`nib-allblue` in Rust) | Adopts one open ALLBlue channel and maps its capabilities, state and write evidence to Nib types. |
-| Nib core | Defines `NibChannel`, `Pen`, write reports, receive tracks, query dispatch and offline channels. Core has zero ALLBlue dependencies. |
-| Dialects and editions | Dialects build printer commands and parse replies. Editions give the application a convenient set of dialects, core types and, where enabled, the bridge. |
+| Nib core | Defines `NibChannel`, `Pen`, write reports, receive tracks, query dispatch and offline channels. Its ALLBlue binding takes an open channel and the selected endpoint and maps native capabilities, state and write evidence to Nib types. |
+| Dialects and editions | Dialects build printer commands and parse replies. Editions package common dialects and core APIs, including the binding on supported targets. |
+
+For one-way printing, build the dialect bytes and write them through ALLBlue. For Nib `send`, queries and dialect sessions, bind the open channel through core. Offline builders and test channels run without opening a device.
 
 ## Choose a dialect
 
@@ -24,4 +25,4 @@ ESC, TSPL and CPCL are command families. Boxliy, Aryten, Gprinter and Lin8inch p
 
 `boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
-Start with the [Rust example](/docs/sdk/quickstart/#rust-example) or see the [Rust edition API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs).
+Start with the [Rust example](/docs/sdk/quickstart/#rust-example) or see the [Rust edition API](https://github.com/boxliy/nib/blob/539eafbd50300a7d2caa17523ea5fd71e3d10b7e/sdk/rust/editions/nib-standard/src/lib.rs).

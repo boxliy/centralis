@@ -9,7 +9,7 @@ sidebar:
 
 `boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
-From the [pinned Nib checkout](/docs/sdk/#nib-source), run `just package-dart`. Add `sdk/dart/build/editions/nib-standard/nib` to your app’s `pubspec.yaml` as a path dependency named `nib`, using a path relative to the app. Keep the generated `packages/` directory next to `nib/`. The SDK requires Dart `>=3.9.0 <4.0.0`. Add `allblue: 0.2.9` for the host API and `allblue_flutter: 0.2.9` when the Flutter app needs the plugin.
+From the [pinned Nib checkout](/docs/sdk/#nib-source), run `just package-dart`. Add `sdk/dart/build/editions/nib-standard/nib` to your app’s `pubspec.yaml` as a path dependency named `nib`, using a path relative to the app. Keep the generated `packages/` directory next to `nib/`. The SDK requires Dart `>=3.9.0 <4.0.0` and uses `allblue_core: 0.2.9` in `nib_core`. Add `allblue: 0.2.9` for the host API. Use Flutter 3.47.4 and add `allblue_flutter: 0.2.9` for native Flutter transport registration.
 
 ## Print over TCP
 
@@ -24,7 +24,7 @@ Future<WriteReport> printOnce(String host) async {
   final raw = await ab.ALLBlue.open(endpoint);
   NibChannel? channel;
   try {
-    final adopted = AllBlueNibChannel(raw, endpoint: endpoint);
+    final adopted = NibChannel.fromAllBlue(raw, endpoint: endpoint);
     channel = adopted;
     final job = EscAryten()..text('Hello')..newLine();
     final report = await adopted.write(job.bytes());
@@ -42,6 +42,8 @@ Future<WriteReport> printOnce(String host) async {
 }
 ```
 
-Use `watchBytes()` for a Dart stream of reply data. Check `channel.features` before using a packet watcher or pull read. Pass the selected endpoint to adoption so the bridge can identify a send-only USB endpoint. For deadlines and cancellation, use `WriteOptions` with a `Duration` and an optional `NibCancellation`.
+Use `watchBytes()` for reply bytes. Pass the selected endpoint to `NibChannel.fromAllBlue` and check `channel.features` before using a packet watcher or pull read. The endpoint lets core identify output-only USB. Use `WriteOptions` with a `Duration` and an optional `NibCancellation`.
+
+The edition re-exports `printerBleProfile` (enable IVT with `ivtFf03: true`), `printerSppEndpoint` (optional MFi protocol), `printerUsbPrintEndpoint` (retains the selected USB endpoint) and `printerTcpEndpoint` (optional network binding) from `nib_core`.
 
 [Offline example](/docs/sdk/quickstart/#offline-example) · [Error handling](/docs/sdk/errors/)

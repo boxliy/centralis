@@ -13,17 +13,31 @@ sidebar:
 | --- | --- | --- |
 | Java 8 데스크톱 | `com.boxliy.nib:nib:2.0.0` | `io.allblue:allblue-java:0.2.9` 및 `io.allblue:allblue-api:0.2.9` |
 | Android API 26 이상 | `com.boxliy.nib:nib-android:2.0.0` (AAR) | `io.allblue:allblue-android:0.2.9` |
-| 개별 SDK | `com.boxliy.nib:nib-core:2.0.0` 및 `com.boxliy.nib:nib-allblue:2.0.0` | 브리지는 Maven `provided` 범위의 `allblue-api`로 컴파일합니다. 애플리케이션이 실제 런타임을 제공합니다. |
+| 개별 SDK | `com.boxliy.nib:nib-core:2.0.0` 및 필요한 방언 모듈 | 코어는 `io.allblue:allblue-api:0.2.9`에 의존합니다. 호스트에 맞는 런타임을 추가합니다. |
 
 [고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 데스크톱은 `just package-java`, Android는 `just package-android`를 실행합니다. 위 Nib 아티팩트는 로컬 Maven 저장소(기본값 `~/.m2/repository`)에 설치됩니다. Android에서는 이 저장소를 Gradle 의존성 설정에 추가합니다. ALLBlue는 [ALLBlue Maven 저장소](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/)에서 가져옵니다. ALLBlue Android AAR에 Java 클래스와 JNI 런타임이 들어 있습니다. Android 클래스 경로에는 ALLBlue 런타임을 하나만 둡니다. 데스크톱에서는 최신 JDK의 `--release 8`로 컴파일할 수 있습니다. Android API 26은 `Duration`과 `CompletableFuture`를 지원합니다.
+
+Android AAR에 ALLBlue API 클래스가 들어 있습니다. 배포된 `nib-android`의 Gradle 및 Maven 메타데이터는 별도의 `io.allblue:allblue-api` JAR을 제외합니다. 개별 모듈을 쓰는 경우 방언을 포함해 코어에 도달하는 모든 Nib 의존성에 제외를 적용하고 Android 런타임만 유지합니다. Gradle 예제는 다음과 같습니다.
+
+```groovy
+dependencies {
+    implementation('com.boxliy.nib:nib-core:2.0.0') {
+        exclude group: 'io.allblue', module: 'allblue-api'
+    }
+    implementation('com.boxliy.nib:nib-esc:2.0.0') {
+        exclude group: 'io.allblue', module: 'allblue-api'
+    }
+    implementation 'io.allblue:allblue-android:0.2.9'
+}
+```
 
 ## 데스크톱에서 TCP로 인쇄하기
 
 백그라운드 작업 스레드에서 선택한 주소를 전달합니다. Android에서는 `io.allblue.android.ALLBlueAndroid.initialize(context)`를 호출하고 `ALLBlueAndroid.open(endpoint)`로 엽니다.
 
 ```java
-import com.boxliy.nib.allblue.AllBlueNibChannel;
-import com.boxliy.nib.allblue.PrinterEndpoints;
+import com.boxliy.nib.core.NibChannel;
+import com.boxliy.nib.core.PrinterEndpoints;
 import com.boxliy.nib.core.WriteOptions;
 import com.boxliy.nib.core.WriteOutcome;
 import com.boxliy.nib.core.WriteReport;
@@ -42,14 +56,14 @@ public final class PrintOnce {
         try {
             TcpEndpoint endpoint = PrinterEndpoints.printerTcpEndpoint(host, 9100).build();
             ALLBlueChannel raw = ALLBlue.open(endpoint);
-            AllBlueNibChannel adopted;
+            NibChannel adopted;
             try {
-                adopted = AllBlueNibChannel.adopt(raw, writer, control);
+                adopted = NibChannel.fromAllBlue(raw, endpoint, writer, control);
             } catch (RuntimeException error) {
                 raw.close();
                 throw error;
             }
-            try (AllBlueNibChannel channel = adopted) {
+            try (NibChannel channel = adopted) {
                 WriteReport report = EscAryten.of().raw("Hello").newLine()
                     .send(channel, WriteOptions.defaults()).get();
                 if (report.outcome() == WriteOutcome.DELIVERY_UNKNOWN) {
@@ -66,5 +80,7 @@ public final class PrintOnce {
 ```
 
 쓰기 실행기와 제어 스케줄러를 분리하세요. 네이티브 쓰기를 취소하려면 `WriteOptions`의 `CancelToken`을 사용합니다. Java future만 취소하면 JNI는 계속 실행됩니다. 바이트, 패킷, 상태 구독은 닫을 수 있는 `Subscription`을 반환합니다.
+
+데스크톱에서는 `ALLBlue.supportedTransports()`를, Android에서는 초기화 후 `ALLBlueAndroid.supportedTransports()`를 확인합니다. 코어의 `PrinterEndpoints`는 `printerBleProfile`, `printerSppEndpoint`, `printerMfiEndpoint`, `printerUsbPrintEndpoint`, `printerTcpEndpoint`를 제공합니다. USB 헬퍼는 호스트에서 선택한 정보를 그대로 유지합니다. TCP 빌더에는 네트워크 바인딩을 지정할 수 있습니다.
 
 [오프라인 예제](/ko/docs/sdk/quickstart/#offline-example) · [오류 처리](/ko/docs/sdk/errors/)

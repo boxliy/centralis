@@ -13,17 +13,31 @@ sidebar:
 | --- | --- | --- |
 | Java 8 desktop | `com.boxliy.nib:nib:2.0.0` | `io.allblue:allblue-java:0.2.9` and `io.allblue:allblue-api:0.2.9` |
 | Android API 26+ | `com.boxliy.nib:nib-android:2.0.0` (AAR) | `io.allblue:allblue-android:0.2.9` |
-| Split SDK | `com.boxliy.nib:nib-core:2.0.0` and `com.boxliy.nib:nib-allblue:2.0.0` | Bridge compiles against `allblue-api` with Maven `provided` scope. Supply the actual host runtime. |
+| Split SDK | `com.boxliy.nib:nib-core:2.0.0` and the required dialect modules | Core declares `io.allblue:allblue-api:0.2.9`. Add the runtime for your host. |
 
 From the [pinned Nib checkout](/docs/sdk/#nib-source), run `just package-java` for desktop or `just package-android` for Android. The builds install the Nib coordinates above into the local Maven repository (`~/.m2/repository` by default). For Android, add this repository to Gradle’s dependency resolution settings. Resolve ALLBlue separately from the [ALLBlue Maven repository](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/). Android's ALLBlue AAR includes the Java classes and JNI runtime. Keep a single ALLBlue runtime on Android's classpath. Java desktop can compile with `--release 8` on newer JDKs. Android API 26 supplies `Duration` and `CompletableFuture`.
+
+The Android AAR already contains the ALLBlue API classes. The published `nib-android` Gradle and Maven metadata excludes the standalone `io.allblue:allblue-api` jar. If you use split modules, apply the exclusion to every Nib dependency that reaches core, including dialects, and keep only the Android runtime. For example, in Gradle:
+
+```groovy
+dependencies {
+    implementation('com.boxliy.nib:nib-core:2.0.0') {
+        exclude group: 'io.allblue', module: 'allblue-api'
+    }
+    implementation('com.boxliy.nib:nib-esc:2.0.0') {
+        exclude group: 'io.allblue', module: 'allblue-api'
+    }
+    implementation 'io.allblue:allblue-android:0.2.9'
+}
+```
 
 ## Print over TCP on desktop
 
 Call this from a background worker with the selected address. On Android, initialize `io.allblue.android.ALLBlueAndroid.initialize(context)` and use `ALLBlueAndroid.open(endpoint)` in place of the desktop facade.
 
 ```java
-import com.boxliy.nib.allblue.AllBlueNibChannel;
-import com.boxliy.nib.allblue.PrinterEndpoints;
+import com.boxliy.nib.core.NibChannel;
+import com.boxliy.nib.core.PrinterEndpoints;
 import com.boxliy.nib.core.WriteOptions;
 import com.boxliy.nib.core.WriteOutcome;
 import com.boxliy.nib.core.WriteReport;
@@ -42,14 +56,14 @@ public final class PrintOnce {
         try {
             TcpEndpoint endpoint = PrinterEndpoints.printerTcpEndpoint(host, 9100).build();
             ALLBlueChannel raw = ALLBlue.open(endpoint);
-            AllBlueNibChannel adopted;
+            NibChannel adopted;
             try {
-                adopted = AllBlueNibChannel.adopt(raw, writer, control);
+                adopted = NibChannel.fromAllBlue(raw, endpoint, writer, control);
             } catch (RuntimeException error) {
                 raw.close();
                 throw error;
             }
-            try (AllBlueNibChannel channel = adopted) {
+            try (NibChannel channel = adopted) {
                 WriteReport report = EscAryten.of().raw("Hello").newLine()
                     .send(channel, WriteOptions.defaults()).get();
                 if (report.outcome() == WriteOutcome.DELIVERY_UNKNOWN) {
@@ -66,5 +80,7 @@ public final class PrintOnce {
 ```
 
 Keep the write executor separate from the control scheduler. Use `CancelToken` in `WriteOptions` to cancel a native write. Cancelling the Java future alone does not abort JNI. Byte, packet and state watchers return a `Subscription` you can close.
+
+Check `ALLBlue.supportedTransports()` on desktop or `ALLBlueAndroid.supportedTransports()` after Android initialization. Core’s `PrinterEndpoints` provides `printerBleProfile`, `printerSppEndpoint`, `printerMfiEndpoint`, `printerUsbPrintEndpoint` and `printerTcpEndpoint`. The USB helper retains the host selection. The TCP builder accepts an optional network binding.
 
 [Offline example](/docs/sdk/quickstart/#offline-example) · [Error handling](/docs/sdk/errors/)

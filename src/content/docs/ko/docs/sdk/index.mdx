@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Nib 2.0은 프린터 명령을 생성하고 `NibChannel`로 보냅니다. 실제 장치에서는 ALLBlue 0.2.9로 엔드포인트를 선택하고 연 다음 브리지에 채널을 전달합니다. 마이그레이션할 때 앱의 연결 지점에서 이전 장치와 전송 래퍼를 이 흐름으로 교체하세요.
+Nib 2.0은 프린터 명령을 생성합니다. ALLBlue 0.2.9로 기기를 선택하고 엽니다. 단방향 인쇄는 생성한 바이트를 ALLBlue로 보내고, `send`, 상태 쿼리, 프린터 세션에는 열린 채널을 Nib 코어에 전달합니다.
 
 ## 시작하기
 
@@ -15,20 +15,20 @@ Nib 2.0은 프린터 명령을 생성하고 `NibChannel`로 보냅니다. 실제
 
 ## 패키지 선택
 
-표준 에디션은 일반적인 방언을 하나의 의존성으로 제공합니다. 오프라인에서 명령을 만들 때는 코어와 원하는 방언을 사용합니다. 실제 장치에는 브리지와 ALLBlue 호스트 런타임을 추가합니다.
+일반적인 방언과 코어 API를 함께 사용하려면 표준 에디션을 선택합니다. 오프라인 명령 생성에는 코어와 개별 방언을 사용합니다. 실제 기기를 연결하려면 호스트에 맞는 ALLBlue 0.2.9 런타임을 추가합니다.
 
 <span id="nib-source"></span>
 
-`boxliy/nib`과 소스 빌드에 필요한 `boxliy/pxlab`은 사용 자격이 있는 Qishu/Boxliy 고객과 통합 업체를 위한 비공개 저장소입니다. Nib 2.0.0은 Qishu/Boxliy 온보딩 또는 [지원 채널](#wechat-contact)에서 제공하는 사전 빌드 에디션을 사용하세요. 소스에서 빌드하려면 GitHub 저장소 접근 권한을 요청하고 고정된 Nib 커밋 [`9b1583c7aec8f64015046e4f1a25113bbe3fdd13`](https://github.com/boxliy/nib/tree/9b1583c7aec8f64015046e4f1a25113bbe3fdd13)을 사용하세요. ALLBlue 0.2.9은 공개 패키지 레지스트리와 GitHub Releases에서 받을 수 있습니다.
+`boxliy/nib`과 소스 빌드에 필요한 `boxliy/pxlab`은 사용 자격이 있는 Qishu/Boxliy 고객과 통합 업체를 위한 비공개 저장소입니다. Nib 2.0.0은 Qishu/Boxliy 온보딩 또는 [지원 채널](#wechat-contact)에서 제공하는 사전 빌드 에디션을 사용하세요. 소스에서 빌드하려면 GitHub 저장소 접근 권한을 요청하고 고정된 Nib 커밋 [`539eafbd50300a7d2caa17523ea5fd71e3d10b7e`](https://github.com/boxliy/nib/tree/539eafbd50300a7d2caa17523ea5fd71e3d10b7e)을 사용하세요. ALLBlue 0.2.9은 공개 패키지 레지스트리와 GitHub Releases에서 받을 수 있습니다.
 
 고정된 소스에서 Nib 2.0.0 로컬 에디션을 빌드합니다. 각 언어 페이지의 패키징 명령은 `nib` 체크아웃에서 실행합니다. TypeScript, Java, Swift, Objective-C 빌드에는 같은 상위 디렉터리에 [Pxlab 저장소](https://github.com/boxliy/pxlab)도 필요합니다. Dart는 고정된 Pxlab 의존성을 Git으로 가져옵니다.
 
 ```sh
 git clone https://github.com/boxliy/nib.git
-git -C nib checkout --detach 9b1583c7aec8f64015046e4f1a25113bbe3fdd13
+git -C nib checkout --detach 539eafbd50300a7d2caa17523ea5fd71e3d10b7e
 ```
 
-- [Rust 예제](/ko/docs/sdk/quickstart/#rust-example)와 [Rust 에디션 API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)
+- [Rust 예제](/ko/docs/sdk/quickstart/#rust-example)와 [Rust 에디션 API](https://github.com/boxliy/nib/blob/539eafbd50300a7d2caa17523ea5fd71e3d10b7e/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart 및 Flutter](/ko/docs/sdk/dart/)
 - [TypeScript](/ko/docs/sdk/typescript/)
 - [Java 및 Android](/ko/docs/sdk/java/)

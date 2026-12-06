@@ -9,16 +9,18 @@ sidebar:
 
 `boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
-On macOS with Xcode, run `just package-objc` from the [pinned Nib checkout](/docs/sdk/#nib-source). In `sdk/objc/build/editions/nib-standard`, the build places the Nib 2.0.0 `Nib.xcframework` next to the verified ALLBlue 0.2.9 `ALLBlue.xcframework`. Use the generated SwiftPM or CocoaPods metadata for linkage and privacy resources. Configure app permissions as described in [Prerequisites](/docs/sdk/prerequisites/).
+On macOS with Xcode, run `just package-objc` from the [pinned Nib checkout](/docs/sdk/#nib-source). In `sdk/objc/build/editions/nib-standard`, the build places the Nib 2.0.0 `Nib.xcframework` next to the verified ALLBlue 0.2.9 `ALLBlue.xcframework`. Configure app permissions as described in [Prerequisites](/docs/sdk/prerequisites/).
+
+For a manual install, follow the generated README’s system-framework settings, link both XCFrameworks side by side and include one ALLBlue privacy manifest. The generated CocoaPods spec applies this linkage and bundles the privacy manifest. For SwiftPM, select the generated `NibObjC` product. Both Nib Apple editions resolve the same upstream `ALLBlue` product from `fewensa/allblue-swift` at exactly 0.2.9.
 
 ## Print over TCP
 
-Call from a background queue with the selected printer address. The bridge takes ownership of the C channel on successful adoption. Keep the callback queue serial and allow callbacks and asynchronous close to finish on it.
+Call from a background queue with the selected address. `BNNibChannelFromALLBlue` owns the C channel after successful binding. The caller handles cleanup if binding fails. Callbacks arrive in order on a serial queue targeting the supplied callback queue.
 
 ```objc
 #import <Foundation/Foundation.h>
 #import <ALLBlue/allblue.h>
-#import <Nib/Nib.h>
+@import NibObjC;
 
 void PrintOnce(const char *host,
                void (^done)(BNWriteReport * _Nullable, NSError * _Nullable)) {
@@ -32,7 +34,8 @@ void PrintOnce(const char *host,
 
     dispatch_queue_t queue = dispatch_queue_create("example.printer", DISPATCH_QUEUE_SERIAL);
     NSError *error = nil;
-    id<BNNibChannel> channel = [BNAllBlueChannel adoptChannel:raw callbackQueue:queue error:&error];
+    BNAllBlueEndpoint selected = { .transport = ALLBLUE_TRANSPORT_NET };
+    id<BNNibChannel> channel = BNNibChannelFromALLBlue(raw, &selected, queue, &error);
     if (!channel) {
         allblue_channel_close(raw);
         allblue_channel_free(raw);
@@ -51,6 +54,6 @@ void PrintOnce(const char *host,
 }
 ```
 
-Pass verified `BNChannelFeatures` to the adoption overload for send-only USB or custom channels. The `BNNibChannel` protocol exposes byte and state watchers and optional packet or pull receive tracks. Use `BNWriteOptions` for a deadline or explicit cancellation signal.
+Check `allblue_supported_transports()` before discovery. Use `BNAllBluePrinterBLEOptions`, `BNAllBluePrinterSPPOptions` and `BNAllBluePrinterTCPEndpoint` for BLE, SPP and TCP. For USB, pass the discovered selection to `BNAllBluePrinterUSBOptions`. It sets `struct_size` on the ALLBlue 0.2.9 `allblue_usb_open_opts_t` and keeps the selected identity, interface, backend and IN/OUT values. Keep borrowed strings and the TCP binding alive through open. Pass the same USB options in `BNAllBlueEndpoint.usb` when binding the open handle. Use `BNWriteOptions` for deadlines or cancellation.
 
 [Offline example](/docs/sdk/quickstart/#offline-example) · [Error handling](/docs/sdk/errors/)

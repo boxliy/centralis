@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-ALLBlue 0.2.9 管理傳輸組幀、MTU、分片和 credit 節流。開啟端點前，在 ALLBlue 設定中填寫 BLE 服務、寫入、通知和流控特徵值，指定寫入回應標誌及自定義 credit 解析器。Nib 透過橋接層傳遞 `WriteOptions` 中的模式。
+ALLBlue 0.2.9 負責傳輸分幀、MTU、分塊和信用流控。Nib 核心的 BLE 預設使用 FF00 服務、FF02 寫入和 FF01 通知。使用 FF03 信用流控時明確啟用 IVT。針對其他韌體，在開啟端點之前透過 ALLBlue 設定檔設定 UUID、寫入回應旗標以及所需的自訂信用解析器。Nib 核心將 `WriteOptions` 的寫入模式傳遞給 ALLBlue。
 
 ## 寫入模式
 

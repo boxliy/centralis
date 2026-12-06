@@ -15,7 +15,7 @@ sidebar:
 
 | ホスト | 要件 |
 | --- | --- |
-| Dart・Flutter | Dart `>=3.9.0 <4.0.0`。Flutter のネイティブアクセスが必要な場合は ALLBlue の Flutter プラグインを使い、アプリでプラットフォーム権限を宣言します。 |
+| Dart・Flutter | Dart `>=3.9.0 <4.0.0`。Flutter アプリには Flutter 3.47.4 を使います。ネイティブ通信には `allblue_flutter: 0.2.9` を追加し、必要な権限を宣言します。 |
 | Android | Nib AAR は API 26 以上で Java 8 ソース互換です。通信に必要な Bluetooth、USB、ネットワーク権限を宣言します。Android 17（API 37）でターゲット SDK が 37 以上の場合は `android.permission.ACCESS_LOCAL_NETWORK` を宣言し、フォアグラウンドの Activity から要求します。周辺 Wi-Fi やホットスポットには `NEARBY_WIFI_DEVICES` など別の権限が必要な場合があります。 |
 | Java デスクトップ | Java 8 以上と対象プラットフォームの ALLBlue デスクトップランタイムを使います。 |
 | Apple | iOS 13、macOS 10.15 以上。 `NSLocalNetworkUsageDescription` を設定し、Bonjour の検索や公開時は `NSBonjourServices` に実際のサービスタイプ（例 `_pdl-datastream._tcp`、`_printer._tcp`）を列挙します。iOS の生のマルチキャストやブロードキャストには署名済みのマルチキャスト権限が必要な場合があります。Bluetooth の用途説明、サンドボックスのネットワーク権限、ホットスポット権限も用途に合わせて確認します。 |

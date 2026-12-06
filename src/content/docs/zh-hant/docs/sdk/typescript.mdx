@@ -1,6 +1,6 @@
 ---
 title: TypeScript SDK
-description: 面向 Web、小程式、Node 和橋接執行時的 NIB 印表機 SDK 接入說明。
+description: 面向 Web、小程式和 Node 的 NIB 印表機 SDK 接入說明。
 sidebar:
   order: 3
 ---
@@ -18,20 +18,23 @@ sidebar:
 | Node TCP 和 UDP | `@allbluex/net` |
 | 微信、UniApp 或 Taro | `@allbluex/miniapp` |
 
+探索前檢查主機入口的 `ALLBlue.supportedTransports()`，使用 `@allbluex/net` 時也是如此。核心匯出 `printerBleProfile`（預設分塊，可選 IVT 和自訂設定）、`printerSppEndpoint`（含 MFi 選項）、`printerUsbPrintEndpoint` 和 `printerTcpEndpoint`（選用網路綁定）。將 `windows` 設為 `true` 後，USB 預設僅在確認選取了印表機類別介面且沒有明確指定後端時選擇 USB Print。
+
 ## 在 Node 中透過 TCP 列印
 
 傳入應用程式選定的印表機位址，按需調整連接埠 9100。`EscBoxliy.text()` 將文本編碼成位元組。列印非 ASCII 字符前確認印表機字碼頁。
 
 ```ts
 import { ALLBlue } from '@allbluex/node';
-import { adaptAllBlueChannel, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
+import { fromAllBlue, EscBoxliy, printerTcpEndpoint } from '@boxliy/nib';
 import type { NibChannel, WriteReport } from '@boxliy/nib';
 
 export async function printOnce(host: string): Promise<WriteReport> {
-  const raw = await ALLBlue.open(printerTcpEndpoint(host, 9100));
+  const endpoint = printerTcpEndpoint(host, 9100);
+  const raw = await ALLBlue.open(endpoint);
   let channel: NibChannel | undefined;
   try {
-    channel = adaptAllBlueChannel(raw);
+    channel = fromAllBlue(raw, endpoint);
     const report = await EscBoxliy.create().text('Hello').newLine().send(channel);
     if (report.outcome === 'deliveryUnknown') {
       console.error('Delivery unknown. Check the printer before sending another job.');
@@ -61,6 +64,6 @@ export function printerHost(api: MiniAppApi) {
 }
 ```
 
-小程式 BLE 提供位元組監看和主動讀取。主機不支持異步迭代時，使用 `getReader()`、`cancel()` 和 `releaseLock()`。已知僅發送的 USB 端點應以 `{ packets: false, pullRead: false }` 接管。寫入選項接受 `timeoutMs` 和 `AbortSignal`。
+瀏覽器和小程式使用 `@nib/core` 與相容的方言入口。小程式呼叫 `fromAllBlue` 時傳入所選端點和 `{ host: "miniapp" }`。BLE 支援位元組監看及主動讀取，封包支援需另行檢查。主機不支援非同步迭代時，使用 `getReader()`、`cancel()` 和 `releaseLock()`。傳入所選的 USB 端點以識別僅輸出的裝置。寫入選項接受 `timeoutMs` 和 `AbortSignal`。
 
 [離線範例](/zh-hant/docs/sdk/quickstart/#offline-example) · [錯誤處理](/zh-hant/docs/sdk/errors/)

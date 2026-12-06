@@ -17,19 +17,20 @@ Git リビジョンを固定した Nib エディションと ALLBlue 0.2.9 で `
 
 ```toml
 [dependencies]
-nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "9b1583c7aec8f64015046e4f1a25113bbe3fdd13", features = ["net"] }
+nib-standard = { git = "https://github.com/boxliy/nib.git", rev = "539eafbd50300a7d2caa17523ea5fd71e3d10b7e", features = ["net"] }
 allblue = { version = "=0.2.9", default-features = false, features = ["net"] }
 ```
 
 ```rust
 use allblue::ALLBlue;
-use nib_standard::bridge::{AllBlueNibChannel, printer_tcp_endpoint};
-use nib_standard::{EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport};
+use nib_standard::{
+    EscBoxliy, NibChannel, WriteOptions, WriteOutcome, WriteReport, from_allblue, printer_tcp_endpoint,
+};
 
 fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     let endpoint = printer_tcp_endpoint(host, 9100, None);
-    let raw = ALLBlue::open(endpoint)?;
-    let channel = AllBlueNibChannel::new(raw)?;
+    let raw = ALLBlue::open(endpoint.clone())?;
+    let channel = from_allblue(raw, Some(&endpoint.into()))?;
     let mut job = EscBoxliy::new();
     job.text("Hello").new_line();
     let report = job.send(&channel, &WriteOptions::default());
@@ -42,6 +43,8 @@ fn print_once(host: &str) -> Result<WriteReport, Box<dyn std::error::Error>> {
     Ok(report)
 }
 ```
+
+Rust の通信機能はデフォルトで無効です。必要に応じて `nib-standard` の `ble`、`classic`、`usb`、`serial`、`net`、または `all-transports` を有効にします。ホストの対応状況は `allblue::supported_transports()` で確認します。エディションは `printer_ble_endpoint`、`printer_spp_endpoint`、`printer_mfi_endpoint`、検出した機器用の `printer_usb_endpoint`、`printer_serial_endpoint` を再エクスポートします。USB ではバックエンドと IN/OUT エンドポイントを保持します。`printer_tcp_endpoint` の最後の引数にはネットワークバインドを指定できます。 Windows では、プリンタークラスのインターフェースを確認でき、バックエンドとエンドポイント設定が自動のままであれば、`printer_usb_print_endpoint` で USB Print を選べます。
 
 <span id="offline-example"></span>
 

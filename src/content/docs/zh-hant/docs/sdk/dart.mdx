@@ -9,7 +9,7 @@ sidebar:
 
 `boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.9 可從公開套件登錄站和 GitHub Releases 取得。
 
-在[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)執行 `just package-dart`。在應用程式的 `pubspec.yaml` 中，以相對路徑將 `sdk/dart/build/editions/nib-standard/nib` 加入為名為 `nib` 的路徑相依項目。產生的 `packages/` 與 `nib/` 須保留在同一個上層目錄。SDK 要求 Dart `>=3.9.0 <4.0.0`。使用主機 API 時加入 `allblue: 0.2.9`，需要 Flutter 外掛程式時再加入 `allblue_flutter: 0.2.9`。
+在[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)執行 `just package-dart`。在應用程式的 `pubspec.yaml` 中以相對於應用程式的路徑，將 `sdk/dart/build/editions/nib-standard/nib` 加入為名為 `nib` 的路徑相依項目，並保留與 `nib/` 同層的 `packages/`。SDK 要求 Dart `>=3.9.0 <4.0.0`，`nib_core` 相依於 `allblue_core: 0.2.9`。使用主機 API 時加入 `allblue: 0.2.9`。Flutter 使用 3.47.4，註冊原生傳輸時加入 `allblue_flutter: 0.2.9`。
 
 ## 透過 TCP 列印
 
@@ -24,7 +24,7 @@ Future<WriteReport> printOnce(String host) async {
   final raw = await ab.ALLBlue.open(endpoint);
   NibChannel? channel;
   try {
-    final adopted = AllBlueNibChannel(raw, endpoint: endpoint);
+    final adopted = NibChannel.fromAllBlue(raw, endpoint: endpoint);
     channel = adopted;
     final job = EscAryten()..text('Hello')..newLine();
     final report = await adopted.write(job.bytes());
@@ -42,6 +42,8 @@ Future<WriteReport> printOnce(String host) async {
 }
 ```
 
-使用 `watchBytes()` 獲取回應位元組流。選用封包監看或主動讀取前檢查 `channel.features`。接管時傳入所選端點，以便橋接層識別僅發送的 USB。用 `WriteOptions` 指定 `Duration` 和可選的 `NibCancellation`。
+使用 `watchBytes()` 取得回應位元組。將所選端點傳給 `NibChannel.fromAllBlue`，並在監看封包或主動讀取之前檢查 `channel.features`。核心依據端點識別僅輸出的 USB。用 `WriteOptions` 指定 `Duration` 和選用的 `NibCancellation`。
+
+發行版從 `nib_core` 重新匯出 `printerBleProfile`（`ivtFf03: true` 啟用 IVT）、`printerSppEndpoint`（選用 MFi 協定）、`printerUsbPrintEndpoint`（保留所選 USB 端點）和 `printerTcpEndpoint`（選用網路綁定）。
 
 [離線範例](/zh-hant/docs/sdk/quickstart/#offline-example) · [錯誤處理](/zh-hant/docs/sdk/errors/)
