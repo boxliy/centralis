@@ -7,12 +7,12 @@ sidebar:
 
 ## SwiftPM 產品
 
-`boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.8 可從公開套件登錄站和 GitHub Releases 取得。
+`boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從[固定的 Nib 提交](/zh-hant/docs/sdk/#nib-source)建置。ALLBlue 0.2.9 可從公開套件登錄站和 GitHub Releases 取得。
 
 在 macOS 上，從[固定的 Nib 工作目錄](/zh-hant/docs/sdk/#nib-source)執行 `just package-swift`。將其中的 `sdk/swift/build/editions/nib-standard` 加入為本機 SwiftPM 套件，並將 `Nib` 產品加入目標。Apple 發行版也提供 `NibCore` 和 `NibALLBlue`。獨立的 Linux 版只提供離線 Nib 產品。Apple 應用程式如需匯入 `ALLBlue`，宣告以下依賴，並在目標中添加 `allblue-swift` 包的 `ALLBlue` 產品。
 
 ```swift
-.package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.8")
+.package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.9")
 ```
 
 Apple 發行版支持 iOS 13 和 macOS 10.15，只連結一份 ALLBlue 靜態二進位文件。套件資訊清單設定 Objective-C、Foundation、CoreFoundation、CoreBluetooth、ExternalAccessory 和 Security，並在 iOS 上加入 NetworkExtension 和 SystemConfiguration，在 macOS 上加入 IOKit 和 IOBluetooth。查看應用程式的 [Apple 權限](/zh-hant/docs/sdk/prerequisites/#host-requirements)。

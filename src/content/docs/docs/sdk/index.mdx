@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Nib 2.0 builds printer commands and sends them through a `NibChannel`. For real devices, select and open an endpoint with ALLBlue 0.2.8, then give the channel to the Nib bridge. If you are migrating, replace the previous device and transport wrappers with this sequence at the point where your app connects.
+Nib 2.0 builds printer commands and sends them through a `NibChannel`. For real devices, select and open an endpoint with ALLBlue 0.2.9, then give the channel to the Nib bridge. If you are migrating, replace the previous device and transport wrappers with this sequence at the point where your app connects.
 
 ## Start here
 
@@ -19,16 +19,16 @@ Use the standard edition for a single integration dependency with common dialect
 
 <span id="nib-source"></span>
 
-`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the pinned Nib commit [`58f8930b6f5d41b494e450a904e7e6d24a5ffe14`](https://github.com/boxliy/nib/tree/58f8930b6f5d41b494e450a904e7e6d24a5ffe14). ALLBlue 0.2.8 is available from public package registries and GitHub Releases.
+`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the pinned Nib commit [`9b1583c7aec8f64015046e4f1a25113bbe3fdd13`](https://github.com/boxliy/nib/tree/9b1583c7aec8f64015046e4f1a25113bbe3fdd13). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
 Build the local Nib 2.0.0 editions from the pinned source. Run the packaging commands on the language pages from the `nib` checkout. TypeScript, Java, Swift and Objective-C builds also need access to the sibling [Pxlab repository](https://github.com/boxliy/pxlab). Dart resolves its pinned Pxlab dependency through Git.
 
 ```sh
 git clone https://github.com/boxliy/nib.git
-git -C nib checkout --detach 58f8930b6f5d41b494e450a904e7e6d24a5ffe14
+git -C nib checkout --detach 9b1583c7aec8f64015046e4f1a25113bbe3fdd13
 ```
 
-- [Rust example](/docs/sdk/quickstart/#rust-example) and [Rust edition API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)
+- [Rust example](/docs/sdk/quickstart/#rust-example) and [Rust edition API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart and Flutter](/docs/sdk/dart/)
 - [TypeScript](/docs/sdk/typescript/)
 - [Java and Android](/docs/sdk/java/)

@@ -1,6 +1,6 @@
 ---
 title: SDK Architecture
-description: Nib 2.0 and ALLBlue 0.2.8 printer SDK integration.
+description: Nib 2.0 and ALLBlue 0.2.9 printer SDK integration.
 sidebar:
   order: 4
 ---
@@ -9,7 +9,7 @@ Nib 2.0 uses Scheme C. Each layer has a separate job.
 
 | Layer | Responsibility |
 | --- | --- |
-| ALLBlue 0.2.8 | Discovers devices, checks or requests access, opens endpoints, and owns transport I/O, flow control, Broadcast-Tee, Hotspot, LocalNetwork and disconnects. |
+| ALLBlue 0.2.9 | Discovers devices, checks or requests access, opens endpoints, and owns transport I/O, flow control, Broadcast-Tee, Hotspot, LocalNetwork and disconnects. |
 | Nib ALLBlue bridge (`nib-allblue` in Rust) | Adopts one open ALLBlue channel and maps its capabilities, state and write evidence to Nib types. |
 | Nib core | Defines `NibChannel`, `Pen`, write reports, receive tracks, query dispatch and offline channels. Core has zero ALLBlue dependencies. |
 | Dialects and editions | Dialects build printer commands and parse replies. Editions give the application a convenient set of dialects, core types and, where enabled, the bridge. |
@@ -22,6 +22,6 @@ ESC, TSPL and CPCL are command families. Boxliy, Aryten, Gprinter and Lin8inch p
 
 `NibChannel` writes bytes and returns a report. It also exposes byte and state watchers, optional packet and pull-read tracks, and close. A connected channel can move through closing to closed. The first terminal disconnect reason stays stable. Builders can generate bytes before any connection exists.
 
-`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.8 is available from public package registries and GitHub Releases.
+`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
-Start with the [Rust example](/docs/sdk/quickstart/#rust-example) or see the [Rust edition API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs).
+Start with the [Rust example](/docs/sdk/quickstart/#rust-example) or see the [Rust edition API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs).

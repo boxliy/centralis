@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Nib 2.0 建構列印指令，並透過 `NibChannel` 發送。連線至實際裝置時，先用 ALLBlue 0.2.8 選擇並開啟端點，再交給 Nib 橋接層。遷移時，在應用程式創建連接的地方用這一流程替換舊的裝置和傳輸封裝。
+Nib 2.0 建構列印指令，並透過 `NibChannel` 發送。連線至實際裝置時，先用 ALLBlue 0.2.9 選擇並開啟端點，再交給 Nib 橋接層。遷移時，在應用程式創建連接的地方用這一流程替換舊的裝置和傳輸封裝。
 
 ## 開始使用
 
@@ -19,16 +19,16 @@ Nib 2.0 建構列印指令，並透過 `NibChannel` 發送。連線至實際裝�
 
 <span id="nib-source"></span>
 
-`boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從固定的 Nib 提交 [`58f8930b6f5d41b494e450a904e7e6d24a5ffe14`](https://github.com/boxliy/nib/tree/58f8930b6f5d41b494e450a904e7e6d24a5ffe14)建置。ALLBlue 0.2.8 可從公開套件登錄站和 GitHub Releases 取得。
+`boxliy/nib` 與原始碼建置所需的 `boxliy/pxlab` 是提供給具備使用授權的 Qishu/Boxliy 客戶和整合商的私人儲存庫。取得 Nib 2.0.0 時，可使用 Qishu/Boxliy 導入服務或[支援管道](#wechat-contact)交付的預先建置發行版，也可申請 GitHub 儲存庫存取權限，從固定的 Nib 提交 [`9b1583c7aec8f64015046e4f1a25113bbe3fdd13`](https://github.com/boxliy/nib/tree/9b1583c7aec8f64015046e4f1a25113bbe3fdd13)建置。ALLBlue 0.2.9 可從公開套件登錄站和 GitHub Releases 取得。
 
 使用固定的原始碼建置 Nib 2.0.0 本機發行版。各語言頁面的封裝命令在 `nib` 工作目錄執行。TypeScript、Java、Swift 和 Objective-C 的建置也需要在同一層目錄取得 [Pxlab 儲存庫](https://github.com/boxliy/pxlab)。Dart 會透過 Git 取得固定版本的 Pxlab 相依套件。
 
 ```sh
 git clone https://github.com/boxliy/nib.git
-git -C nib checkout --detach 58f8930b6f5d41b494e450a904e7e6d24a5ffe14
+git -C nib checkout --detach 9b1583c7aec8f64015046e4f1a25113bbe3fdd13
 ```
 
-- [Rust 範例](/zh-hant/docs/sdk/quickstart/#rust-example)與 [Rust 發行版 API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)
+- [Rust 範例](/zh-hant/docs/sdk/quickstart/#rust-example)與 [Rust 發行版 API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)
 - [Dart 和 Flutter](/zh-hant/docs/sdk/dart/)
 - [TypeScript](/zh-hant/docs/sdk/typescript/)
 - [Java 和 Android](/zh-hant/docs/sdk/java/)

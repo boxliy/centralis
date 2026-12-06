@@ -1,6 +1,6 @@
 ---
 title: SDK アーキテクチャ
-description: Nib 2.0 と ALLBlue 0.2.8 のプリンター SDK 統合。
+description: Nib 2.0 と ALLBlue 0.2.9 のプリンター SDK 統合。
 sidebar:
   order: 4
 ---
@@ -9,7 +9,7 @@ Nib 2.0 は Scheme C を採用しています。各層の役割は次のとお�
 
 | 層 | 役割 |
 | --- | --- |
-| ALLBlue 0.2.8 | デバイスの検出、アクセスの確認と要求、エンドポイントのオープン、通信 I/O、フロー制御、Broadcast-Tee、Hotspot、LocalNetwork、切断を管理します。 |
+| ALLBlue 0.2.9 | デバイスの検出、アクセスの確認と要求、エンドポイントのオープン、通信 I/O、フロー制御、Broadcast-Tee、Hotspot、LocalNetwork、切断を管理します。 |
 | Nib の ALLBlue ブリッジ（Rust では `nib-allblue`） | オープン済みの ALLBlue チャネルを引き継ぎ、機能、状態、書き込みの情報を Nib の型へ変換します。 |
 | Nib コア | `NibChannel`、`Pen`、書き込みレポート、受信経路、クエリの振り分け、オフラインチャネルを定義します。コアに ALLBlue への依存はありません。 |
 | 方言とエディション | 方言はコマンドを生成し、応答を解析します。エディションは方言とコアをまとめ、必要な場合はブリッジも提供します。 |
@@ -22,6 +22,6 @@ ESC、TSPL、CPCL はコマンド体系です。Boxliy、Aryten、Gprinter、Lin
 
 `NibChannel` はバイト列を書き込み、レポートを返します。バイトと状態の監視、任意のパケット監視とプル読み取り、クローズも提供します。接続中のチャネルはクローズ処理中を経て閉じ、最初の終端理由を保持します。接続前でもビルダーでバイト列を作れます。
 
-`boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、[固定した Nib コミット](/ja/docs/sdk/#nib-source)を使用してください。ALLBlue 0.2.8 は公開パッケージレジストリと GitHub Releases から入手できます。
+`boxliy/nib` とソースビルドに必要な `boxliy/pxlab` は、利用資格のある Qishu/Boxliy の顧客およびインテグレーター向けの非公開リポジトリです。Nib 2.0.0 は、Qishu/Boxliy の導入窓口または [サポート窓口](#wechat-contact) から提供されるビルド済みエディションを利用できます。ソースからビルドする場合は、GitHub リポジトリへのアクセス権を申請し、[固定した Nib コミット](/ja/docs/sdk/#nib-source)を使用してください。ALLBlue 0.2.9 は公開パッケージレジストリと GitHub Releases から入手できます。
 
-[Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://github.com/boxliy/nib/blob/58f8930b6f5d41b494e450a904e7e6d24a5ffe14/sdk/rust/editions/nib-standard/src/lib.rs)を参照してください。
+[Rust の例](/ja/docs/sdk/quickstart/#rust-example)と [Rust エディション API](https://github.com/boxliy/nib/blob/9b1583c7aec8f64015046e4f1a25113bbe3fdd13/sdk/rust/editions/nib-standard/src/lib.rs)を参照してください。

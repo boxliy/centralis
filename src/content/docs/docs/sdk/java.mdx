@@ -7,12 +7,12 @@ sidebar:
 
 ## Maven coordinates
 
-`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.8 is available from public package registries and GitHub Releases.
+`boxliy/nib` and its source-build dependency `boxliy/pxlab` are private repositories for entitled Qishu/Boxliy customers and integrators. To obtain Nib 2.0.0, use the prebuilt edition delivered through your Qishu/Boxliy onboarding or [support channel](#wechat-contact), or request authorized GitHub access to build from the [pinned Nib commit](/docs/sdk/#nib-source). ALLBlue 0.2.9 is available from public package registries and GitHub Releases.
 
-| Target | Nib 2.0.0 | ALLBlue 0.2.8 |
+| Target | Nib 2.0.0 | ALLBlue 0.2.9 |
 | --- | --- | --- |
-| Java 8 desktop | `com.boxliy.nib:nib:2.0.0` | `io.allblue:allblue-java:0.2.8` and `io.allblue:allblue-api:0.2.8` |
-| Android API 26+ | `com.boxliy.nib:nib-android:2.0.0` (AAR) | `io.allblue:allblue-android:0.2.8` |
+| Java 8 desktop | `com.boxliy.nib:nib:2.0.0` | `io.allblue:allblue-java:0.2.9` and `io.allblue:allblue-api:0.2.9` |
+| Android API 26+ | `com.boxliy.nib:nib-android:2.0.0` (AAR) | `io.allblue:allblue-android:0.2.9` |
 | Split SDK | `com.boxliy.nib:nib-core:2.0.0` and `com.boxliy.nib:nib-allblue:2.0.0` | Bridge compiles against `allblue-api` with Maven `provided` scope. Supply the actual host runtime. |
 
 From the [pinned Nib checkout](/docs/sdk/#nib-source), run `just package-java` for desktop or `just package-android` for Android. The builds install the Nib coordinates above into the local Maven repository (`~/.m2/repository` by default). For Android, add this repository to Gradle’s dependency resolution settings. Resolve ALLBlue separately from the [ALLBlue Maven repository](https://raw.githubusercontent.com/fewensa/allblue/maven-repo/). Android's ALLBlue AAR includes the Java classes and JNI runtime. Keep a single ALLBlue runtime on Android's classpath. Java desktop can compile with `--release 8` on newer JDKs. Android API 26 supplies `Duration` and `CompletableFuture`.

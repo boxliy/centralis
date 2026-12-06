@@ -7,12 +7,12 @@ sidebar:
 
 ## SwiftPM 제품
 
-`boxliy/nib`과 소스 빌드에 필요한 `boxliy/pxlab`은 사용 자격이 있는 Qishu/Boxliy 고객과 통합 업체를 위한 비공개 저장소입니다. Nib 2.0.0은 Qishu/Boxliy 온보딩 또는 [지원 채널](#wechat-contact)에서 제공하는 사전 빌드 에디션을 사용하세요. 소스에서 빌드하려면 GitHub 저장소 접근 권한을 요청하고 [고정된 Nib 커밋](/ko/docs/sdk/#nib-source)을 사용하세요. ALLBlue 0.2.8은 공개 패키지 레지스트리와 GitHub Releases에서 받을 수 있습니다.
+`boxliy/nib`과 소스 빌드에 필요한 `boxliy/pxlab`은 사용 자격이 있는 Qishu/Boxliy 고객과 통합 업체를 위한 비공개 저장소입니다. Nib 2.0.0은 Qishu/Boxliy 온보딩 또는 [지원 채널](#wechat-contact)에서 제공하는 사전 빌드 에디션을 사용하세요. 소스에서 빌드하려면 GitHub 저장소 접근 권한을 요청하고 [고정된 Nib 커밋](/ko/docs/sdk/#nib-source)을 사용하세요. ALLBlue 0.2.9은 공개 패키지 레지스트리와 GitHub Releases에서 받을 수 있습니다.
 
 macOS의 [고정된 Nib 체크아웃](/ko/docs/sdk/#nib-source)에서 `just package-swift`를 실행합니다. 체크아웃 내 `sdk/swift/build/editions/nib-standard`를 로컬 SwiftPM 패키지로 추가하고 타깃에 `Nib` 제품을 추가합니다. Apple 에디션은 `NibCore`와 `NibALLBlue`도 제공합니다. 별도의 Linux 에디션은 오프라인 Nib 제품을 제공합니다. Apple 앱에서 `ALLBlue`를 가져오려면 아래 의존성을 선언하고 타깃에 `allblue-swift` 패키지의 `ALLBlue` 제품을 추가하세요.
 
 ```swift
-.package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.8")
+.package(url: "https://github.com/fewensa/allblue-swift.git", exact: "0.2.9")
 ```
 
 Apple 에디션은 iOS 13과 macOS 10.15를 지원하며 ALLBlue 정적 바이너리 하나를 링크합니다. 매니페스트는 Objective-C, Foundation, CoreFoundation, CoreBluetooth, ExternalAccessory, Security와 함께 iOS의 NetworkExtension 및 SystemConfiguration, macOS의 IOKit 및 IOBluetooth를 설정합니다. 앱의 [Apple 권한](/ko/docs/sdk/prerequisites/#host-requirements)을 확인합니다.
