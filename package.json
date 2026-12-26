@@ -1,18 +1,20 @@
 {
   "name": "centralis",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/starlight": "^0.41.2",
-    "astro": "^7.0.6",
-    "sharp": "^0.34.5"
+    "dev": "pnpm --filter @centralis/qishusolution dev",
+    "start": "pnpm --filter @centralis/qishusolution dev",
+    "build": "pnpm --filter @centralis/qishusolution build",
+    "preview": "pnpm --filter @centralis/qishusolution preview",
+    "build:all": "pnpm -r build",
+    "dev:qishusolution": "pnpm --filter @centralis/qishusolution dev",
+    "build:qishusolution": "pnpm --filter @centralis/qishusolution build",
+    "preview:qishusolution": "pnpm --filter @centralis/qishusolution preview",
+    "dev:rhebar": "pnpm --filter @centralis/rhebar dev",
+    "build:rhebar": "pnpm --filter @centralis/rhebar build",
+    "preview:rhebar": "pnpm --filter @centralis/rhebar preview"
   }
 }

@@ -1,0 +1,593 @@
+---
+import '../styles/global.css';
+import {
+  SHOPEE_SHOP_URL,
+  HERO_SLIDES,
+  PRODUCT_SERIES,
+  SOLUTIONS,
+  ADVANTAGES,
+  CONTACTS,
+  COPY,
+} from '../data/rhebar';
+
+const en = COPY.en;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rhebar Malaysia — Smart Thermal Label Printers &amp; Supplies</title>
+    <meta
+      name="description"
+      content="Rhebar Malaysia official website (rhebar.com.my) — A6 thermal waybill printers, Bluetooth portable label makers, and waterproof three-proof sticker rolls."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="Rhebar Malaysia">
+          <span class="brand-icon" aria-hidden="true">R</span>
+          <span>RHEBAR</span>
+        </a>
+
+        <nav class="nav" aria-label="Main Navigation">
+          <a href="#top" class="is-active" data-nav="top" data-i18n="navHome">{en.navHome}</a>
+          <a href="#products" data-nav="products" data-i18n="navProducts">{en.navProducts}</a>
+          <a href="#solutions" data-nav="solutions" data-i18n="navSolutions">{en.navSolutions}</a>
+          <a href="#advantages" data-nav="advantages" data-i18n="navAdvantages">{en.navAdvantages}</a>
+          <a href="#contact" data-nav="contact" data-i18n="navContact">{en.navContact}</a>
+        </nav>
+
+        <div class="header-right">
+          <a
+            href={SHOPEE_SHOP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="shop-link"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span data-i18n="navShop">{en.navShop}</span>
+          </a>
+
+          <div class="lang-menu">
+            <button type="button" class="lang-trigger" aria-label="Select Language">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span id="current-lang-label">EN</span>
+            </button>
+            <div class="lang-dropdown" role="menu">
+              <div class="lang-dropdown-inner">
+                <button type="button" class="lang-option" data-lang="en" aria-pressed="true">English</button>
+                <button type="button" class="lang-option" data-lang="zh" aria-pressed="false">简体中文</button>
+                <button type="button" class="lang-option" data-lang="ms" aria-pressed="false">Bahasa Melayu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Full-Bleed Hero Carousel -->
+      <section class="hero-carousel" aria-label="Featured Hardware">
+        {HERO_SLIDES.map((slide, idx) => (
+          <div
+            class={`hero-slide ${slide.darkText ? 'is-light' : 'is-dark'} ${idx === 0 ? 'is-active' : ''}`}
+            data-slide={idx}
+          >
+            <img src={slide.image} alt={slide.title.en} class="hero-slide-img" />
+            <div class={slide.darkText ? 'hero-scrim-light' : 'hero-scrim-dark'}></div>
+            <div class="container hero-overlay">
+              <div class="hero-content">
+                <p class="hero-kicker" data-slide-kicker={idx}>{slide.kicker.en}</p>
+                <h1 class="hero-title" data-slide-title={idx}>{slide.title.en}</h1>
+                <div class="hero-pill-row">
+                  <a
+                    href={SHOPEE_SHOP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hero-model-pill"
+                  >
+                    {slide.badge}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <div class="hero-dots" role="tablist" aria-label="Hero Slides">
+          {HERO_SLIDES.map((s, idx) => (
+            <button
+              type="button"
+              class="hero-dot"
+              role="tab"
+              aria-label={`Slide ${idx + 1}: ${s.badge}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-dot={idx}
+            ></button>
+          ))}
+        </div>
+      </section>
+
+      <!-- Product Series Bento (Chiteng-inspired Blue Gradient Cards) -->
+      <section id="products" class="section">
+        <div class="container">
+          <div class="section-head-center">
+            <h2 class="section-title" data-i18n="productsTitle">{en.productsTitle}</h2>
+            <p class="section-sub" data-i18n="productsSub">{en.productsSub}</p>
+          </div>
+
+          <div class="series-grid">
+            {PRODUCT_SERIES.map((item) => (
+              <a
+                href={SHOPEE_SHOP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="series-card"
+              >
+                <div class="series-top">
+                  <div class="series-head-row">
+                    <h3 class="series-title" data-ps-title={item.id}>{item.title.en}</h3>
+                    <span class="series-model">{item.model}</span>
+                  </div>
+                  <p class="series-sub" data-ps-sub={item.id}>{item.sub.en}</p>
+                  <span class="series-pill" data-ps-tag={item.id}>{item.tag.en}</span>
+                </div>
+                <div class="series-media">
+                  <img src={item.image} alt={item.title.en} loading="lazy" />
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Industry Solutions Visual Stage -->
+      <section id="solutions" class="section section-soft">
+        <div class="container">
+          <div class="section-head-center">
+            <h2 class="section-title" data-i18n="solutionsTitle">{en.solutionsTitle}</h2>
+            <p class="section-sub" data-i18n="solutionsSub">{en.solutionsSub}</p>
+          </div>
+
+          <div class="solution-stage">
+            <img
+              id="solution-bg-img"
+              src={SOLUTIONS[0].image}
+              alt={SOLUTIONS[0].title.en}
+              class="solution-bg"
+            />
+            <div class="solution-scrim"></div>
+
+            <div class="solution-tabs" role="tablist" aria-label="Industry Solutions">
+              {SOLUTIONS.map((sol, idx) => (
+                <button
+                  type="button"
+                  class="solution-tab"
+                  role="tab"
+                  data-sol-tab={sol.id}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                >
+                  {sol.tab.en}
+                </button>
+              ))}
+            </div>
+
+            <div class="solution-body">
+              <h3 class="solution-title" id="sol-title">{SOLUTIONS[0].title.en}</h3>
+              <p class="solution-desc" id="sol-desc">{SOLUTIONS[0].desc.en}</p>
+              <div class="solution-meta-row">
+                <span class="solution-hw" id="sol-hw">{SOLUTIONS[0].hardware}</span>
+                <a
+                  href={SHOPEE_SHOP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="solution-cta"
+                >
+                  <span data-i18n="solutionCta">{en.solutionCta}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Brand Advantages -->
+      <section id="advantages" class="section">
+        <div class="container">
+          <div class="section-head-center">
+            <h2 class="section-title" data-i18n="advantagesTitle">{en.advantagesTitle}</h2>
+            <p class="section-sub" data-i18n="advantagesSub">{en.advantagesSub}</p>
+          </div>
+
+          <div class="adv-grid">
+            {ADVANTAGES.map((adv) => (
+              <div class="adv-card">
+                <div class="adv-num">{adv.num}</div>
+                <h3 data-adv-title={adv.id}>{adv.title.en}</h3>
+                <p data-adv-desc={adv.id}>{adv.desc.en}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact Us -->
+      <section id="contact" class="section section-soft">
+        <div class="container">
+          <div class="section-head-center">
+            <h2 class="section-title" data-i18n="contactTitle">{en.contactTitle}</h2>
+            <p class="section-sub" data-i18n="contactSub">{en.contactSub}</p>
+          </div>
+
+          <div class="contact-shell">
+            <div class="contact-banner">
+              <img src="/images/scene-warehouse.jpg" alt="" class="contact-banner-bg" aria-hidden="true" />
+              <div class="contact-banner-scrim" aria-hidden="true"></div>
+              <div>
+                <h3 data-i18n="contactBannerTitle">{en.contactBannerTitle}</h3>
+                <p data-i18n="contactBannerDesc">{en.contactBannerDesc}</p>
+                <div class="contact-meta-list">
+                  <div class="contact-meta-item">
+                    <span class="contact-meta-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="contact-meta-label" data-i18n="contactHoursLabel">{en.contactHoursLabel}</div>
+                      <div class="contact-meta-val" data-i18n="contactHoursVal">{en.contactHoursVal}</div>
+                    </div>
+                  </div>
+                  <div class="contact-meta-item">
+                    <span class="contact-meta-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="contact-meta-label" data-i18n="contactDispatchLabel">{en.contactDispatchLabel}</div>
+                      <div class="contact-meta-val" data-i18n="contactDispatchVal">{en.contactDispatchVal}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href={SHOPEE_SHOP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-banner-cta"
+              >
+                <span data-i18n="contactShopeeBtn">{en.contactShopeeBtn}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <div class="contact-channels">
+              <div class="contact-row-card">
+                <div class="contact-row-left">
+                  <span class="contact-icon-badge" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="contact-label" data-c-label="shopee">{CONTACTS[0].label.en}</span>
+                    <span class="contact-value">Rhebar Official Store · Shopee MY</span>
+                    <p class="contact-note" data-c-note="shopee">{CONTACTS[0].note.en}</p>
+                  </div>
+                </div>
+                <a
+                  href={SHOPEE_SHOP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="contact-action-btn"
+                  data-i18n="contactOpen"
+                >
+                  {en.contactOpen}
+                </a>
+              </div>
+
+              <div class="contact-row-card">
+                <div class="contact-row-left">
+                  <span class="contact-icon-badge" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="contact-label" data-c-label="email">{CONTACTS[1].label.en}</span>
+                    <a href="mailto:mike@oneprt.com" class="contact-value">{CONTACTS[1].value}</a>
+                    <p class="contact-note" data-c-note="email">{CONTACTS[1].note.en}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="contact-action-btn"
+                  data-copy={CONTACTS[1].value}
+                  data-i18n="contactCopy"
+                >
+                  {en.contactCopy}
+                </button>
+              </div>
+
+              <div class="contact-row-card">
+                <div class="contact-row-left">
+                  <span class="contact-icon-badge" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="contact-label" data-c-label="whatsapp">{CONTACTS[2].label.en}</span>
+                    <a
+                      href="https://wa.me/message/FWTLGRO5HHRZK1?src=qr"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="contact-value"
+                      data-i18n="contactWhatsappTitle"
+                    >
+                      {en.contactWhatsappTitle}
+                    </a>
+                    <p class="contact-note" data-c-note="whatsapp">{CONTACTS[2].note.en}</p>
+                  </div>
+                </div>
+                <a
+                  href="https://wa.me/message/FWTLGRO5HHRZK1?src=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="whatsapp-qr-box"
+                  aria-label="Open WhatsApp Chat"
+                >
+                  <img src="/images/whatsapp-qr.svg" alt="Rhebar Malaysia WhatsApp QR Code" loading="lazy" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Official Multi-Column Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <span class="brand-icon" aria-hidden="true">R</span>
+              <span>RHEBAR</span>
+            </div>
+            <p class="footer-desc" data-i18n="footerDesc">{en.footerDesc}</p>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footerColProducts">{en.footerColProducts}</h4>
+            <ul>
+              <li><a href="#products">QR-410 Industrial A6</a></li>
+              <li><a href="#products">BY-482BT Bluetooth</a></li>
+              <li><a href="#products">B21 Portable Labeler</a></li>
+              <li><a href="#products">A6 Thermal Labels</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footerColSolutions">{en.footerColSolutions}</h4>
+            <ul>
+              <li><a href="#solutions">E-Commerce &amp; Courier</a></li>
+              <li><a href="#solutions">Retail &amp; Café</a></li>
+              <li><a href="#solutions">Warehouse &amp; 3PL</a></li>
+              <li><a href="#solutions">Office &amp; Assets</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footerColContact">{en.footerColContact}</h4>
+            <ul>
+              <li>
+                <a href={SHOPEE_SHOP_URL} target="_blank" rel="noopener noreferrer">
+                  Shopee Malaysia Official Store ↗
+                </a>
+              </li>
+              <li><a href="mailto:mike@oneprt.com">mike@oneprt.com</a></li>
+              <li><span>Mon – Sat · 09:00 – 18:00 MYT</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 Rhebar Malaysia (rhebar.com.my). All rights reserved.</span>
+          <span>Malaysia</span>
+        </div>
+      </div>
+    </footer>
+
+    <script
+      is:inline
+      define:vars={{ COPY, HERO_SLIDES, PRODUCT_SERIES, SOLUTIONS, ADVANTAGES, CONTACTS }}
+    >
+      let currentLocale = 'en';
+      let currentSlide = 0;
+      let currentSolId = SOLUTIONS[0].id;
+
+      // 1. Hero Carousel
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('.hero-dot');
+
+      function showSlide(index) {
+        currentSlide = (index + slides.length) % slides.length;
+        slides.forEach((el, i) => el.classList.toggle('is-active', i === currentSlide));
+        dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === currentSlide)));
+      }
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          showSlide(Number(dot.getAttribute('data-dot') || 0));
+        });
+      });
+
+      setInterval(() => showSlide(currentSlide + 1), 5500);
+
+      // 2. Industry Solutions Switcher
+      const solTabs = document.querySelectorAll('.solution-tab');
+      const solImg = document.getElementById('solution-bg-img');
+      const solTitle = document.getElementById('sol-title');
+      const solDesc = document.getElementById('sol-desc');
+      const solHw = document.getElementById('sol-hw');
+
+      function renderSolution(id) {
+        const item = SOLUTIONS.find((s) => s.id === id) || SOLUTIONS[0];
+        currentSolId = item.id;
+        if (solImg) {
+          solImg.src = item.image;
+          solImg.alt = item.title[currentLocale] || item.title.en;
+        }
+        if (solTitle) solTitle.textContent = item.title[currentLocale] || item.title.en;
+        if (solDesc) solDesc.textContent = item.desc[currentLocale] || item.desc.en;
+        if (solHw) solHw.textContent = item.hardware;
+        solTabs.forEach((t) => t.setAttribute('aria-selected', String(t.getAttribute('data-sol-tab') === item.id)));
+      }
+
+      solTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          renderSolution(tab.getAttribute('data-sol-tab'));
+        });
+      });
+
+      // 3. Hover-Collapsed Language Switcher
+      const LANG_SHORT = { en: 'EN', zh: '中文', ms: 'BM' };
+      const langLabel = document.getElementById('current-lang-label');
+      const langOptions = document.querySelectorAll('.lang-option');
+
+      function setLocale(locale) {
+        currentLocale = locale;
+        const dict = COPY[locale] || COPY.en;
+        document.documentElement.lang = locale === 'zh' ? 'zh-Hans' : locale;
+        if (langLabel) langLabel.textContent = LANG_SHORT[locale] || 'EN';
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (k && dict[k]) el.textContent = dict[k];
+        });
+
+        HERO_SLIDES.forEach((s, idx) => {
+          const k = document.querySelector(`[data-slide-kicker="${idx}"]`);
+          const t = document.querySelector(`[data-slide-title="${idx}"]`);
+          if (k) k.textContent = s.kicker[locale] || s.kicker.en;
+          if (t) t.textContent = s.title[locale] || s.title.en;
+        });
+
+        PRODUCT_SERIES.forEach((p) => {
+          const t = document.querySelector(`[data-ps-title="${p.id}"]`);
+          const s = document.querySelector(`[data-ps-sub="${p.id}"]`);
+          const tag = document.querySelector(`[data-ps-tag="${p.id}"]`);
+          if (t) t.textContent = p.title[locale] || p.title.en;
+          if (s) s.textContent = p.sub[locale] || p.sub.en;
+          if (tag) tag.textContent = p.tag[locale] || p.tag.en;
+        });
+
+        SOLUTIONS.forEach((sol) => {
+          const tb = document.querySelector(`[data-sol-tab="${sol.id}"]`);
+          if (tb) tb.textContent = sol.tab[locale] || sol.tab.en;
+        });
+        renderSolution(currentSolId);
+
+        ADVANTAGES.forEach((a) => {
+          const t = document.querySelector(`[data-adv-title="${a.id}"]`);
+          const d = document.querySelector(`[data-adv-desc="${a.id}"]`);
+          if (t) t.textContent = a.title[locale] || a.title.en;
+          if (d) d.textContent = a.desc[locale] || a.desc.en;
+        });
+
+        CONTACTS.forEach((c) => {
+          const l = document.querySelector(`[data-c-label="${c.id}"]`);
+          const n = document.querySelector(`[data-c-note="${c.id}"]`);
+          if (l) l.textContent = c.label[locale] || c.label.en;
+          if (n) n.textContent = c.note[locale] || c.note.en;
+        });
+
+        langOptions.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === locale));
+        });
+      }
+
+      langOptions.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setLocale(btn.getAttribute('data-lang') || 'en');
+          btn.blur();
+        });
+      });
+
+      // 4. Dynamic Nav Active Indicator (Click + Scroll-Spy)
+      const navLinks = Array.from(document.querySelectorAll('.nav a[data-nav]'));
+      const trackedIds = ['top', 'products', 'solutions', 'advantages', 'contact'];
+
+      function setActiveNav(id) {
+        navLinks.forEach((a) => {
+          a.classList.toggle('is-active', a.getAttribute('data-nav') === id);
+        });
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const target = link.getAttribute('data-nav');
+          if (target) setActiveNav(target);
+        });
+      });
+
+      function syncActiveNavOnScroll() {
+        const scrollPos = window.scrollY + 140;
+        const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+        if (nearBottom) {
+          setActiveNav('contact');
+          return;
+        }
+        let activeId = 'top';
+        for (const id of trackedIds) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= scrollPos) {
+            activeId = id;
+          }
+        }
+        setActiveNav(activeId);
+      }
+
+      window.addEventListener('scroll', syncActiveNavOnScroll, { passive: true });
+      syncActiveNavOnScroll();
+
+      // 5. One-Click Copy for Contact Details
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const val = btn.getAttribute('data-copy');
+          if (!val) return;
+          try {
+            await navigator.clipboard.writeText(val);
+          } catch {}
+          const dict = COPY[currentLocale] || COPY.en;
+          btn.textContent = dict.contactCopied || 'Copied';
+          setTimeout(() => {
+            btn.textContent = (COPY[currentLocale] || COPY.en).contactCopy || 'Copy';
+          }, 1600);
+        });
+      });
+    </script>
+  </body>
+</html>

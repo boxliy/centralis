@@ -1,5 +1,6 @@
 host := "0.0.0.0"
-port := "3009"
+default_site := "qishusolution"
+default_port := "3009"
 
 default:
 	@just --list
@@ -7,25 +8,31 @@ default:
 install:
 	pnpm install
 
-dev:
-	rm -f .astro/data-store.json .astro/content-assets.mjs
-	pnpm astro sync
-	pnpm astro dev --host {{host}} --port {{port}}
+dev site=default_site port=default_port:
+	rm -f sites/{{site}}/.astro/data-store.json sites/{{site}}/.astro/content-assets.mjs
+	pnpm --dir sites/{{site}} astro sync
+	pnpm --dir sites/{{site}} astro dev --host {{host}} --port {{port}}
 
-dev-bg:
-	mkdir -p .astro
-	rm -f .astro/data-store.json .astro/content-assets.mjs
-	pnpm astro sync
-	setsid pnpm astro dev --host {{host}} --port {{port}} > .astro/dev.log 2>&1 < /dev/null & echo $! > .astro/dev.pid
+dev-bg site=default_site port=default_port:
+	mkdir -p sites/{{site}}/.astro
+	rm -f sites/{{site}}/.astro/data-store.json sites/{{site}}/.astro/content-assets.mjs
+	pnpm --dir sites/{{site}} astro sync
+	setsid pnpm --dir sites/{{site}} astro dev --host {{host}} --port {{port}} > sites/{{site}}/.astro/dev.log 2>&1 < /dev/null & echo $! > sites/{{site}}/.astro/dev.pid
 
-dev-stop:
-	@if [ -f .astro/dev.pid ]; then kill "$(cat .astro/dev.pid)" && rm .astro/dev.pid; else echo "No dev pid file found"; fi
+dev-stop site=default_site:
+	@if [ -f sites/{{site}}/.astro/dev.pid ]; then kill "$(cat sites/{{site}}/.astro/dev.pid)" && rm sites/{{site}}/.astro/dev.pid; else echo "No dev pid file found for {{site}}"; fi
 
-dev-logs:
-	tail -f .astro/dev.log
+dev-logs site=default_site:
+	tail -f sites/{{site}}/.astro/dev.log
 
-build:
-	pnpm build
+build site=default_site:
+	pnpm --dir sites/{{site}} build
 
-preview:
-	pnpm astro preview --host {{host}} --port {{port}}
+build-all:
+	pnpm -r build
+
+preview site=default_site port=default_port:
+	pnpm --dir sites/{{site}} astro preview --host {{host}} --port {{port}}
+
+verify-qishusolution:
+	pnpm --dir sites/qishusolution build && pnpm --dir sites/qishusolution verify

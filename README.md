@@ -1,46 +1,63 @@
 # Centralis
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+Centralis is a pnpm workspace monorepo hosting multiple static official websites and documentation portals built with Astro.
 
-Centralis is built with Astro and Starlight.
+## Sites
 
-## Project Structure
+| Directory | Domain | Description | Default Port |
+| :--- | :--- | :--- | :--- |
+| `sites/qishusolution` | `qishusolution.com` | Qishu Archives (Astro + Starlight documentation & official site) | `3009` |
+| `sites/rhebar` | `rhebar.com.my` | Rhebar Malaysia Official Website (Thermal label printers, supplies & software) | `3051` |
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+## Repository Structure
 
-```
+```text
 .
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
+├── Dockerfile              # Multi-site Docker build (ARG SITE=qishusolution by default)
+├── Justfile                # Unified dev / build / preview commands per site
+├── pnpm-workspace.yaml
 ├── package.json
-└── tsconfig.json
+├── docs/                   # Shared repository governance & reference docs
+└── sites/
+    ├── qishusolution/      # qishusolution.com
+    └── rhebar/             # rhebar.com.my
 ```
-
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
-
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
-
-Static assets, like favicons, can be placed in the `public/` directory.
 
 ## Commands
 
-All commands are run from the root of the project, from a terminal:
+All commands run from the repository root:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `just dev`                 | Starts local dev server at `0.0.0.0:3009`        |
-| `just dev-bg`              | Starts local dev server in the background        |
-| `just build`               | Build your production site to `./dist/`          |
-| `just preview`             | Preview your build locally, before deploying     |
-| `pnpm astro ...`           | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help`     | Get help using the Astro CLI                     |
+```bash
+pnpm install
 
-## Learn More
+# Default site (qishusolution)
+just dev                       # http://0.0.0.0:3009
+just build
+just preview
 
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+# Specific site & port
+just dev rhebar 3051           # http://0.0.0.0:3051
+just build rhebar
+just preview rhebar 3051
+
+# Build all sites
+just build-all
+```
+
+## Docker Build
+
+The root `Dockerfile` defaults to `SITE=qishusolution` so existing CI workflows remain unaffected:
+
+```bash
+# Build qishusolution (default)
+docker build -t centralis-qishusolution .
+
+# Build rhebar
+docker build --build-arg SITE=rhebar -t centralis-rhebar .
+```
+
+## Adding a New Static Site
+
+1. Create a new package directory under `sites/<site-name>/` with its own `package.json`, `astro.config.mjs`, `src/`, `public/`, and `nginx.conf`.
+2. Run `pnpm install` from the repo root.
+3. Preview with `just dev <site-name> <port>` or build with `just build <site-name>`.

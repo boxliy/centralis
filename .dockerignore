@@ -1,9 +1,9 @@
-.astro
+**/.astro
 .git
 .github
 .playwright-cli
-dist
-node_modules
+**/dist
+**/node_modules
 
 .DS_Store
 .env

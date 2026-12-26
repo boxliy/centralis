@@ -1,10 +1,14 @@
 # build output
 dist/
+sites/*/dist/
+
 # generated types
 .astro/
+sites/*/.astro/
 
 # dependencies
 node_modules/
+sites/*/node_modules/
 
 # logs
 npm-debug.log*
@@ -12,7 +16,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .playwright-cli/
-
 
 # environment variables
 .env
